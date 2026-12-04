@@ -9,14 +9,14 @@ import { Socials } from './Socials';
 
 const links = [['about', 'About'], ['gehlee', 'Gehlee'], ['art', 'Art'], ['skills', 'Skills'], ['social', 'Social'], ['contact', 'Contact']] as const;
 
-function ThemeToggle() {
+function ThemeToggle({ twin }: { twin?: boolean }) {
   const toggle = () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
   };
   return (
-    <button className="icon-btn theme-toggle" onClick={toggle} aria-label="Switch between light and dark theme">
+    <button className="icon-btn theme-toggle" onClick={toggle} aria-label="Switch between light and dark theme" tabIndex={twin ? -1 : undefined}>
       <FiSun className="on-dark" aria-hidden /><FiMoon className="on-light" aria-hidden />
     </button>
   );
@@ -47,21 +47,24 @@ export function Nav({ mark }: { mark: ReactNode }) {
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, [path]);
 
-  // The bar blends into Gehlee's pink while that section is under it. --nz is 0 (usual colours) .. 1 (pink), tied to where
-  // the section's edge really is relative to the middle of the bar, and eased in CSS so the switch is smooth.
+  // The pink twin of the bar is revealed exactly where Gehlee's section is physically under the bar, so the colour
+  // boundary is the section's real edge and moves 1:1 with scrolling (no easing, no lag). --ct / --cb are how many px
+  // to clip off the top / bottom of the pink twin; data-pink marks when the bar's middle is inside the section.
   useEffect(() => {
     const bar = header.current;
-    const el = document.getElementById('gehlee');
     if (!bar) return;
-    if (path !== '/' || !el) { bar.style.setProperty('--nz', '0'); return; }
-    const RAMP = 48; // px of scroll over which the colours blend while the edge crosses the bar
+    const el = path === '/' ? document.getElementById('gehlee') : null;
+    const H = 64; // bar height
     let raf = 0;
     const update = () => {
       raf = 0;
+      if (!el) { bar.style.setProperty('--ct', H + 'px'); bar.style.setProperty('--cb', '0px'); delete bar.dataset.pink; return; }
       const r = el.getBoundingClientRect();
-      const ref = 32; // middle of the 64px bar
-      const z = Math.min(1, Math.max(0, (ref - r.top) / RAMP + 0.5)) * Math.min(1, Math.max(0, (r.bottom - ref) / RAMP + 0.5));
-      bar.style.setProperty('--nz', z.toFixed(3));
+      const top = Math.min(H, Math.max(0, r.top));
+      const bottom = Math.min(H, Math.max(0, H - r.bottom));
+      bar.style.setProperty('--ct', top + 'px');
+      bar.style.setProperty('--cb', bottom + 'px');
+      if (r.top <= H / 2 && r.bottom >= H / 2) bar.dataset.pink = ''; else delete bar.dataset.pink;
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -91,11 +94,12 @@ export function Nav({ mark }: { mark: ReactNode }) {
     };
   }, [open]);
 
-  const items = links.map(([id, label]) => (
+  const makeItems = (twin?: boolean) => links.map(([id, label]) => (
     <li key={id}>
-      <Link href={`/#${id}`} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</Link>
+      <Link href={`/#${id}`} aria-current={active === id ? 'location' : undefined} tabIndex={twin ? -1 : undefined} onClick={() => setOpen(false)}>{label}</Link>
     </li>
   ));
+  const items = makeItems();
 
   return (
     <header className="nav" ref={header}>
@@ -105,6 +109,17 @@ export function Nav({ mark }: { mark: ReactNode }) {
         <div className="nav-actions">
           <ThemeToggle />
           <button ref={button} className="icon-btn menu-btn" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+            {open ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
+          </button>
+        </div>
+      </div>
+      {/* Pink twin: same bar in Gehlee's palette, clipped to the part of the bar that overlaps the Gehlee section. */}
+      <div className="nav-bar nav-bar-pink" aria-hidden="true">
+        <Link href="/" className="brand" tabIndex={-1} onClick={() => setOpen(false)}>{mark}{site.alias}</Link>
+        <nav className="nav-desktop"><ul>{makeItems(true)}</ul></nav>
+        <div className="nav-actions">
+          <ThemeToggle twin />
+          <button className="icon-btn menu-btn" tabIndex={-1} onClick={() => setOpen(!open)}>
             {open ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
           </button>
         </div>
