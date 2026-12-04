@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8">
+<!-- Source of src/app/opengraph-image.png and twitter-image.png.
+     Regenerate: python3 assets-src/build_og.py  (needs playwright + chromium). Uses the site's real fonts and stickers. -->
+<style>
+@font-face{font-family:Anybody;src:url(../node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:Instrument;src:url(../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2) format('woff2');font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#000}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#000;color:#fff;font-family:Instrument,system-ui,sans-serif}
+.dots{position:absolute;inset:0;background:radial-gradient(#1b3b39 2px,transparent 2.4px) 0 0/30px 30px;-webkit-mask-image:linear-gradient(#000 40%,transparent 95%);mask-image:linear-gradient(#000 40%,transparent 95%)}
+.glow{position:absolute;right:-120px;top:-160px;width:760px;height:760px;border-radius:50%;background:radial-gradient(rgb(25 211 197/.32),transparent 68%)}
+.eyebrow{position:absolute;left:64px;top:50px;display:inline-flex;align-items:center;gap:12px;background:#ffd60a;color:#000;padding:9px 20px;border-radius:99px;font:700 22px ui-monospace,Menlo,Consolas,monospace;rotate:-2deg;box-shadow:4px 5px 0 #19d3c5}
+.eyebrow i{width:12px;height:12px;border-radius:50%;background:#000}
+h1{position:absolute;left:60px;top:128px;font-family:Anybody;font-weight:900;font-size:136px;line-height:.84;letter-spacing:-.025em;display:grid}
+h1 .l{display:flex}
+h1 .l0{font-stretch:78%}
+h1 .l1{font-stretch:135%;color:#19d3c5;margin-left:.12em;margin-top:6px}
+h1 .l span{display:inline-block}
+.role{position:absolute;left:64px;top:408px;border-left:8px solid #19d3c5;padding-left:18px;font:750 26px/1.2 Anybody;font-stretch:100%;white-space:nowrap}
+.stack{position:absolute;left:90px;top:452px;font:600 21px Instrument;color:#b4cbc8}
+.blob{position:absolute;left:742px;top:44px;width:430px;height:430px;border-radius:50%;background:#19d3c5;outline:4px dashed #fff;outline-offset:14px}
+.st{position:absolute}
+.st img{display:block;width:100%;height:auto;filter:drop-shadow(7px 9px 0 #19d3c5)}
+.st.dk img{filter:drop-shadow(7px 9px 0 #000)}
+.burst{position:absolute;left:706px;top:238px;width:86px;height:86px;background:#ffd60a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);rotate:12deg}
+.strip{position:absolute;left:-40px;right:-40px;bottom:-14px;height:132px;rotate:-1.4deg;background:#19d3c5;border-block:5px solid #000;box-shadow:0 -12px 0 #ffd60a;display:flex;align-items:center;gap:40px;padding-left:80px;overflow:hidden}
+.strip img{height:104px;width:auto;flex:none;filter:drop-shadow(4px 5px 0 #000);margin-top:-6px}
+.url{position:absolute;right:46px;top:560px;z-index:5;background:#000;color:#ffd60a;border:3px solid #000;border-radius:99px;padding:6px 22px;font:800 26px Anybody;font-stretch:115%;rotate:-2deg;box-shadow:4px 5px 0 #fff}
+</style>
+<div class="card">
+  <div class="dots"></div><div class="glow"></div>
+  <div class="eyebrow"><i></i>console.log("hi, I’m Pai")</div>
+  <h1>
+    <span class="l l0" id="a"></span>
+    <span class="l l1" id="b"></span>
+  </h1>
+  <p class="role">Full-Stack Developer | Bot &amp; Automation</p>
+  <p class="stack">MediaWiki • Node.js • Python • Discord.js</p>
+  <span class="blob"></span><span class="burst"></span>
+  <span class="st" style="left:818px;top:62px;width:300px;rotate:-4deg;z-index:3"><img src="../public/assets/stickers/joo9.webp"></span>
+  <span class="st" style="left:668px;top:14px;width:210px;rotate:-9deg;z-index:4"><img src="../public/assets/stickers/joo6.webp"></span>
+  <span class="st" style="left:998px;top:-6px;width:210px;rotate:8deg;z-index:2"><img src="../public/assets/stickers/joo8.webp"></span>
+  <span class="st" style="left:930px;top:292px;width:250px;rotate:5deg;z-index:5"><img src="../public/assets/stickers/joo14.webp"></span>
+  <span class="st" style="left:700px;top:322px;width:230px;rotate:-6deg;z-index:4"><img src="../public/assets/stickers/joo10.webp"></span>
+  <div class="strip">
+    <img src="../public/assets/stickers/joo1.webp"><img src="../public/assets/stickers/joo4.webp"><img src="../public/assets/stickers/joo13.webp"><img src="../public/assets/stickers/joo16.webp"><img src="../public/assets/stickers/joo2.webp"><img src="../public/assets/stickers/joo11.webp"><img src="../public/assets/stickers/joo5.webp"><img src="../public/assets/stickers/joo3.webp"><img src="../public/assets/stickers/joo15.webp"><img src="../public/assets/stickers/joo7.webp">
+  </div>
+</div>
+<script>
+const rot=[-5,3,-2,6,-4,2,-3,5];
+[['a','lopsided',0],['b','jooya',3]].forEach(([id,t,n])=>{document.getElementById(id).innerHTML=[...t].map((c,i)=>`<span style="rotate:${rot[(i+n)%8]}deg">${c}</span>`).join('')});
+</script>

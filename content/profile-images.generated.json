@@ -1,0 +1,12 @@
+{
+  "avatar": {
+    "src": "/profile/avatar.jpg?v=84479",
+    "width": 1080,
+    "height": 1080
+  },
+  "banner": {
+    "src": "/profile/banner.jpg?v=58137",
+    "width": 1200,
+    "height": 681
+  }
+}
