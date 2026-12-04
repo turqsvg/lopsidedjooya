@@ -306,6 +306,7 @@ legend{margin-bottom:12px}
 .mt-stage{position:relative;aspect-ratio:1.15;isolation:isolate}
 .mt-paper{position:absolute;inset:3% 0 0;z-index:-1;border-radius:26px;background:linear-gradient(150deg,var(--pk-surface2),var(--pk-soft));border:3px dashed var(--pk-accent);rotate:-1.2deg;opacity:.95}
 .mt-img{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;z-index:var(--z);rotate:var(--r);filter:drop-shadow(5px 6px 0 var(--pk-shadow));transition:rotate .45s cubic-bezier(.3,1.8,.5,1),scale .35s cubic-bezier(.3,1.8,.5,1)}
+.mt-img.art{box-sizing:border-box;border:5px solid #fff;border-radius:16px;background:#fff}
 .mt-img:hover{rotate:calc(var(--r) * -.4);scale:1.05;z-index:9}
 .mt-spark{position:absolute;z-index:5;fill:var(--pk-hot);filter:drop-shadow(1.5px 2px 0 var(--pk-text));pointer-events:none;animation:twinkle 3.2s ease-in-out infinite}
 .mt-spark.s1{left:54%;top:46%;width:7%;animation-delay:-.6s}

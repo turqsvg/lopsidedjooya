@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight, FiHeart, FiMapPin, FiPause, FiPlay, FiUsers, FiArrowUpRight } from 'react-icons/fi';
 import { fanChapters, fanReasons, nanVideos } from '@content/about';
-import { meetSize } from '@/lib/gehlee';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 const BGM_ID = 'IdZEv52a1ig';
@@ -69,12 +68,12 @@ function NanVideos() {
 
 /* ---------- meeting collage ---------- */
 type P = { x: number; y: number; w: number; r: number; z: number; mx: number; my: number; mw: number; mr: number; mz: number };
-const meet: { n: number; alt: string; p: P }[] = [
-  { n: 1, alt: 'Gehlee smiling in a pale pink puffer jacket', p: { x: 0, y: 4, w: 27, r: -6, z: 2, mx: 0, my: 11, mw: 38, mr: -6, mz: 2 } },
-  { n: 3, alt: 'Gehlee in a pink studded outfit, a megaphone on her shoulder', p: { x: 23, y: 0, w: 34, r: 3, z: 3, mx: 33, my: 0, mw: 54, mr: 3, mz: 3 } },
-  { n: 4, alt: 'Gehlee with a long side braid in a black top', p: { x: 59, y: 5, w: 24, r: -4, z: 2, mx: 1, my: 52, mw: 31, mr: -4, mz: 2 } },
-  { n: 2, alt: 'Gehlee in a fluffy cream sweater with space buns', p: { x: 6, y: 47, w: 34, r: 4, z: 4, mx: 27, my: 50, mw: 39, mr: 4, mz: 4 } },
-  { n: 5, alt: 'Gehlee in a pink cardigan and a Philippines sash', p: { x: 45, y: 46, w: 24, r: -5, z: 3, mx: 64, my: 53, mw: 29, mr: -5, mz: 3 } },
+const meet: { src: string; w: number; h: number; alt: string; p: P }[] = [
+  { src: '/assets/art/chibi/HXDHbBvaEAAim4e-t.webp', w: 880, h: 900, alt: 'Chibi Gehlee wrapped in an orange blanket', p: { x: 1, y: 4, w: 29, r: -6, z: 2, mx: 0, my: 8, mw: 40, mr: -6, mz: 2 } },
+  { src: '/assets/art/chibi/HXavXTnbUAAC6-J-t.webp', w: 900, h: 900, alt: 'Chibi Gehlee striking a pose with her name tag', p: { x: 33, y: 1, w: 34, r: 3, z: 3, mx: 40, my: 0, mw: 56, mr: 3, mz: 3 } },
+  { src: '/assets/art/manhwa/gehjemon/HYcEYwlbMAATIv5-t.webp', w: 636, h: 900, alt: 'Manhwa-style Gehlee in a pink off-the-shoulder dress', p: { x: 71, y: 5, w: 26, r: -4, z: 2, mx: 1, my: 54, mw: 34, mr: -4, mz: 2 } },
+  { src: '/assets/art/chibi/HYqRAc5bwAAt8Jj-t.webp', w: 900, h: 900, alt: 'Chibi Gehlee in a blue puff-sleeve dress, three poses', p: { x: 3, y: 50, w: 35, r: 4, z: 4, mx: 30, my: 55, mw: 42, mr: 4, mz: 4 } },
+  { src: '/assets/art/comics/bandana-scene/HXUbRSea4AAfSLm-t.webp', w: 675, h: 900, alt: 'Gehlee in her bandana, from the Bandana scene comic', p: { x: 54, y: 51, w: 28, r: -5, z: 3, mx: 66, my: 57, mw: 31, mr: -5, mz: 3 } },
 ];
 
 const Spark = ({ className }: { className: string }) => (
@@ -89,12 +88,12 @@ function MeetCollage() {
         <Spark className="s1" /><Spark className="s2" /><Spark className="s3" />
         <svg className="mt-heart h1" viewBox="0 0 24 22" aria-hidden><path d="M12 21C5 15.6 1 12 1 7.4 1 4.4 3.3 2 6.2 2c2.2 0 4.2 1.2 5.8 3.4C13.6 3.2 15.6 2 17.8 2 20.7 2 23 4.4 23 7.4 23 12 19 15.6 12 21Z" /></svg>
         <svg className="mt-heart h2" viewBox="0 0 24 22" aria-hidden><path d="M12 21C5 15.6 1 12 1 7.4 1 4.4 3.3 2 6.2 2c2.2 0 4.2 1.2 5.8 3.4C13.6 3.2 15.6 2 17.8 2 20.7 2 23 4.4 23 7.4 23 12 19 15.6 12 21Z" /></svg>
-        {meet.map(({ n, alt, p }) => (
+        {meet.map(({ src, w, h, alt, p }) => (
           <img
-            key={n}
-            className="mt-img"
-            src={`/assets/gehlee/meet${n}.webp`}
-            width={meetSize[n][0]} height={meetSize[n][1]}
+            key={src}
+            className="mt-img art"
+            src={src}
+            width={w} height={h}
             alt={alt} loading="lazy" decoding="async"
             style={{ '--x': `${p.x}%`, '--y': `${p.y}%`, '--w': `${p.w}%`, '--r': `${p.r}deg`, '--z': p.z, '--mx': `${p.mx}%`, '--my': `${p.my}%`, '--mw': `${p.mw}%`, '--mr': `${p.mr}deg`, '--mz': p.mz } as React.CSSProperties}
           />
