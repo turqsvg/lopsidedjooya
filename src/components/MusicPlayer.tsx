@@ -43,6 +43,7 @@ export function MusicPlayer() {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false); // closed on purpose: stay closed until the pointer leaves and comes back
   const [seen, setSeen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLSpanElement>(null);
@@ -192,7 +193,23 @@ export function MusicPlayer() {
   const toggleLyrics = () => { const n = !showLyrics; setShowLyrics(n); persist({ lyrics: n }); if (!n) setLine(-1); };
 
   const playing = status === 'playing';
-  const open = hover || pinned || focused;
+  const open = pinned || focused || (hover && !dismissed);
+  // Close the card no matter what opened it (hover, click-to-pin or keyboard focus).
+  const close = () => {
+    setPinned(false); setFocused(false); setHover(false); setDismissed(true);
+    const a = document.activeElement as HTMLElement | null;
+    if (a && box.current?.contains(a)) a.blur();
+  };
+  // Esc, or a press anywhere outside the player, closes it.
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const down = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) close(); };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', down, true);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', down, true); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   if (open && !seen) setSeen(true);
   const label = status === 'error' ? 'Music unavailable' : playing ? 'Pause music' : 'Play music';
   const now = line >= 0 ? lyrics[line] : null;
@@ -219,8 +236,12 @@ export function MusicPlayer() {
         role="group"
         aria-label="Background music"
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }}
-        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(false); }}
-        onFocus={() => setFocused(true)}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse') { setHover(false); setDismissed(false); } }}
+        onFocus={(e) => {
+          // Only keyboard focus keeps it open; a mouse click on a button must not leave it stuck open.
+          let kb = true; try { kb = (e.target as HTMLElement).matches(':focus-visible'); } catch { /* old browser: treat as keyboard */ }
+          if (kb) setFocused(true);
+        }}
         onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) setFocused(false); }}
       >
         <span ref={host} className="music-host" aria-hidden />
@@ -249,7 +270,7 @@ export function MusicPlayer() {
         </div>
         <span className="disc-wrap">
           {playing && <span className="music-notes" aria-hidden><i>♪</i><i>♫</i><i>♪</i></span>}
-          <button className="disc" aria-expanded={open} aria-controls="music-card" aria-label="Music player" onClick={() => setPinned(!pinned)}>
+          <button className="disc" aria-expanded={open} aria-controls="music-card" aria-label="Music player" onClick={() => { if (open) close(); else { setDismissed(false); setPinned(true); } }}>
             <span className="disc-label"><FiMusic aria-hidden /></span>
           </button>
         </span>
