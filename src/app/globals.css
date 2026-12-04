@@ -41,17 +41,13 @@ h3{font-size:1.4rem;font-weight:750;font-stretch:110%}
 .nav-mobile{height:calc(100dvh - 64px);overflow:auto;background:var(--bg);padding:24px var(--gutter) 48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .nav-mobile nav a{display:block;padding:12px 0;font:800 clamp(1.8rem,9vw,2.8rem) var(--display);border-bottom:1px solid var(--line)}
 .nav-mobile nav a[aria-current]{color:var(--accent)}
-/* The nav blends into Gehlee's pink while that section is under it (--nz 0..1, set from scroll in Nav.tsx, eased here).
-   --n-* are computed on .nav; the bar and mobile menu then re-point the usual theme variables at them (a different name,
-   so there is no self-reference). Works in both themes because the --pk-* palette already has light and dark values. */
-@property --nz{syntax:"<number>";inherits:true;initial-value:0}
-.nav{--nz:0;--nzp:calc(var(--nz) * 100%);transition:--nz .35s ease-out;
-  --n-bg:color-mix(in srgb,var(--pk-bg) var(--nzp),var(--bg));--n-surface:color-mix(in srgb,var(--pk-surface) var(--nzp),var(--surface));
-  --n-text:color-mix(in srgb,var(--pk-text) var(--nzp),var(--text));--n-line:color-mix(in srgb,var(--pk-line) var(--nzp),var(--line));
-  --n-turq:color-mix(in srgb,var(--pk-hot) var(--nzp),var(--turq));--n-yellow:color-mix(in srgb,var(--pk-hot) var(--nzp),var(--yellow));
-  --n-accent:color-mix(in srgb,var(--pk-accent) var(--nzp),var(--accent));--n-ink:color-mix(in srgb,var(--pk-on-hot) var(--nzp),#000)}
-.nav-bar,.nav-mobile{--bg:var(--n-bg);--surface:var(--n-surface);--text:var(--n-text);--line:var(--n-line);--turq:var(--n-turq);--yellow:var(--n-yellow);--accent:var(--n-accent)}
-.nav-desktop a[aria-current]{color:var(--n-ink)}
+/* Gehlee's pink nav: a second copy of the bar (.nav-bar-pink) sits on top, in the pink palette, clipped to the part of the
+   bar that overlaps the Gehlee section (--ct / --cb px, set from scroll in Nav.tsx). The colour edge is therefore the
+   section's real edge, tracking the scroll exactly. Clicks and hovers land on whichever copy is visible. */
+.nav-bar-pink{--bg:var(--pk-bg);--surface:var(--pk-surface);--text:var(--pk-text);--line:var(--pk-line);--turq:var(--pk-hot);--yellow:var(--pk-hot);--accent:var(--pk-accent);
+  position:absolute;inset:0 0 auto;clip-path:inset(var(--ct,64px) 0 var(--cb,0px) 0)}
+.nav-bar-pink .nav-desktop a[aria-current]{color:var(--pk-on-hot)}
+.nav[data-pink] .nav-mobile{--bg:var(--pk-bg);--surface:var(--pk-surface);--text:var(--pk-text);--line:var(--pk-line);--accent:var(--pk-accent)}
 
 .socials{display:flex;gap:10px;flex-wrap:wrap}
 .socials a{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--line);border-radius:50%;color:var(--text);background:var(--surface);font-size:1.2rem;text-decoration:none;transition:rotate .2s,background .2s}
