@@ -27,6 +27,7 @@ export function Nav({ mark }: { mark: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
   const button = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (path !== '/') { setActive(''); return; }
@@ -44,6 +45,32 @@ export function Nav({ mark }: { mark: ReactNode }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, [path]);
+
+  // The bar blends into Gehlee's pink while that section is under it. --nz is 0 (usual colours) .. 1 (pink), tied to where
+  // the section's edge really is relative to the middle of the bar, and eased in CSS so the switch is smooth.
+  useEffect(() => {
+    const bar = header.current;
+    const el = document.getElementById('gehlee');
+    if (!bar) return;
+    if (path !== '/' || !el) { bar.style.setProperty('--nz', '0'); return; }
+    const RAMP = 48; // px of scroll over which the colours blend while the edge crosses the bar
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const ref = 32; // middle of the 64px bar
+      const z = Math.min(1, Math.max(0, (ref - r.top) / RAMP + 0.5)) * Math.min(1, Math.max(0, (r.bottom - ref) / RAMP + 0.5));
+      bar.style.setProperty('--nz', z.toFixed(3));
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [path]);
 
   useEffect(() => {
@@ -71,7 +98,7 @@ export function Nav({ mark }: { mark: ReactNode }) {
   ));
 
   return (
-    <header className="nav">
+    <header className="nav" ref={header}>
       <div className="nav-bar">
         <Link href="/" className="brand" onClick={() => setOpen(false)}>{mark}{site.alias}</Link>
         <nav aria-label="Main" className="nav-desktop"><ul>{items}</ul></nav>
