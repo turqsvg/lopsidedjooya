@@ -1,5 +1,5 @@
-"""Render assets-src/og.html to the Open Graph / Twitter share images (1200x630)."""
-import pathlib, shutil
+"""Render assets-src/og.html to the Open Graph share image (one image only; Twitter/X and Discord reuse it) (1200x630)."""
+import pathlib
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 with sync_playwright() as p:
@@ -8,5 +8,4 @@ with sync_playwright() as p:
     pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
     out = root / 'src/app/opengraph-image.png'
     pg.screenshot(path=str(out)); b.close()
-shutil.copy(out, root / 'src/app/twitter-image.png')
 print('written', out)
