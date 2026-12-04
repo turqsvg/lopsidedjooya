@@ -490,3 +490,11 @@ body{--zp:calc(var(--zone) * 100%);transition:--zone .35s ease-out;
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+
+/* ---------- unicorn mouse cursor (mouse/trackpad only; touch has no cursor). Hotspot = the horn tip. ---------- */
+@media (pointer:fine){
+  html{cursor:url("/assets/cursor/unicorn.png") 6 1,auto;cursor:image-set(url("/assets/cursor/unicorn.png") 1x,url("/assets/cursor/unicorn@2x.png") 2x) 6 1,auto}
+  a,button,summary,select,label[for],[role=button],[role=tab],[aria-pressed],input[type=range],input[type=checkbox],input[type=radio],.disc,.tile,.fc-flip{cursor:url("/assets/cursor/unicorn-point.png") 6 1,pointer!important;cursor:image-set(url("/assets/cursor/unicorn-point.png") 1x,url("/assets/cursor/unicorn-point@2x.png") 2x) 6 1,pointer!important}
+  button:disabled{cursor:url("/assets/cursor/unicorn.png") 6 1,not-allowed!important;cursor:image-set(url("/assets/cursor/unicorn.png") 1x,url("/assets/cursor/unicorn@2x.png") 2x) 6 1,not-allowed!important}
+}
