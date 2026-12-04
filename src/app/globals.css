@@ -492,9 +492,11 @@ body{--zp:calc(var(--zone) * 100%);transition:--zone .35s ease-out;
 }
 
 
-/* ---------- unicorn mouse cursor (mouse/trackpad only; touch has no cursor). Hotspot = the horn tip. ---------- */
+/* ---------- unicorn mouse cursor (mouse/trackpad only; touch has no cursor). Hotspot = the horn tip. ----------
+   Forced on every element, pseudo-element and the lightbox backdrop, so no corner falls back to the system arrow/hand
+   (the browser's own scrollbar is the one thing a page can't restyle). Clickable things get the sunset-mane version. */
 @media (pointer:fine){
-  html{cursor:url("/assets/cursor/unicorn.png") 6 1,auto;cursor:image-set(url("/assets/cursor/unicorn.png") 1x,url("/assets/cursor/unicorn@2x.png") 2x) 6 1,auto}
-  a,button,summary,select,label[for],[role=button],[role=tab],[aria-pressed],input[type=range],input[type=checkbox],input[type=radio],.disc,.tile,.fc-flip{cursor:url("/assets/cursor/unicorn-point.png") 6 1,pointer!important;cursor:image-set(url("/assets/cursor/unicorn-point.png") 1x,url("/assets/cursor/unicorn-point@2x.png") 2x) 6 1,pointer!important}
-  button:disabled{cursor:url("/assets/cursor/unicorn.png") 6 1,not-allowed!important;cursor:image-set(url("/assets/cursor/unicorn.png") 1x,url("/assets/cursor/unicorn@2x.png") 2x) 6 1,not-allowed!important}
+  html,html *,html *::before,html *::after,dialog::backdrop{cursor:url("/assets/cursor/unicorn.png") 6 1,auto!important;cursor:image-set(url("/assets/cursor/unicorn.png") 1x,url("/assets/cursor/unicorn@2x.png") 2x) 6 1,auto!important}
+  :is(a,button,summary,select,label[for],[role=button],[role=tab],[aria-pressed],input[type=range],input[type=checkbox],input[type=radio],.disc,.tile,.fc-flip),
+  :is(a,button,summary,select,label[for],[role=button],[role=tab],[aria-pressed],.disc,.tile,.fc-flip) *{cursor:url("/assets/cursor/unicorn-point.png") 6 1,pointer!important;cursor:image-set(url("/assets/cursor/unicorn-point.png") 1x,url("/assets/cursor/unicorn-point@2x.png") 2x) 6 1,pointer!important}
 }
