@@ -19,7 +19,7 @@
  * Optional lines starting with [ar:], [ti:] etc. are ignored. Several timestamps before one text
  * ("[00:10.0][01:20.0] chorus") are supported.
  */
-export const lyricsOffset = 0; // seconds; positive = lyrics appear later, negative = earlier
+export const lyricsOffset = 0.3; // seconds; positive = lyrics appear later, negative = earlier
 
 const LRC = `
 [00:01.50]What are you doing all the way over there?
