@@ -412,12 +412,19 @@ html:has(dialog.lightbox[open]){overflow:hidden}
 @media(max-width:560px){.lyrics{bottom:92px}}
 .lyrics-np .now{font-size:clamp(1rem,2.2vw,1.35rem);animation:lyricpop .4s cubic-bezier(.3,1.6,.5,1),npfade 6s ease-in forwards}
 @keyframes npfade{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
-/* While the Gehlee section is on screen, the shared player and the lyrics turn pink (both themes). */
-body[data-zone=gehlee] .music{--turq:var(--pk-hot);--yellow:var(--pk-soft);--shadow:var(--pk-shadow);--surface:var(--pk-surface);--text:var(--pk-text);--line:var(--pk-line);--accent:var(--pk-accent)}
-body[data-zone=gehlee] .music .music-ctl .icon-btn:first-child,body[data-zone=gehlee] .music .disc-label,body[data-zone=gehlee] .music-thumb span{color:var(--pk-on-hot)}
-body[data-zone=gehlee] .music-card{border-color:var(--pk-accent)}
-body[data-zone=gehlee] .music-thumb span,body[data-zone=gehlee] .music .disc-label{background:var(--pk-soft);color:#3b0d27}
-body[data-zone=gehlee] .lyrics{--lyric-stroke:var(--pk-stroke);--lyric-shadow:var(--pk-hot)}
+/* The shared player and the lyrics blend from turquoise/yellow to Gehlee's pink as the section's edge physically
+   passes them. --zone (0 to 1) is set from scroll position by MusicPlayer.tsx and eased here, so it is both
+   accurate (tied to where the section really is) and smooth (no on/off switch). Works in both themes. */
+@property --zone{syntax:"<number>";inherits:true;initial-value:0}
+body{--zp:calc(var(--zone) * 100%);transition:--zone .35s ease-out;
+  --m-turq:color-mix(in srgb,var(--pk-hot) var(--zp),var(--turq));--m-yellow:color-mix(in srgb,var(--pk-soft) var(--zp),var(--yellow));--m-shadow:color-mix(in srgb,var(--pk-shadow) var(--zp),var(--shadow));
+  --m-surface:color-mix(in srgb,var(--pk-surface) var(--zp),var(--surface));--m-text:color-mix(in srgb,var(--pk-text) var(--zp),var(--text));--m-line:color-mix(in srgb,var(--pk-line) var(--zp),var(--line));
+  --m-accent:color-mix(in srgb,var(--pk-accent) var(--zp),var(--accent));--m-ink:color-mix(in srgb,var(--pk-on-hot) var(--zp),#000);--m-stroke:color-mix(in srgb,var(--pk-stroke) var(--zp),#000)}
+.music{--turq:var(--m-turq);--yellow:var(--m-yellow);--shadow:var(--m-shadow);--surface:var(--m-surface);--text:var(--m-text);--line:var(--m-line);--accent:var(--m-accent)}
+.music .music-ctl .icon-btn:first-child{color:var(--m-ink)}
+.music .music-card{border-color:color-mix(in srgb,var(--pk-accent) var(--zp),var(--text))}
+.music .music-thumb span,.music .disc-label{background:var(--m-yellow);color:color-mix(in srgb,var(--pk-stroke) var(--zp),#000)}
+.lyrics{--lyric-stroke:var(--m-stroke);--lyric-shadow:var(--m-turq)}
 .music,.music-card,.disc{transition-property:background,border-color,box-shadow,color,opacity,scale,translate,visibility}
 .music-card{position:relative;width:min(272px,calc(100vw - 28px));display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;background:var(--surface);border:2px solid var(--text);border-radius:22px;box-shadow:6px 6px 0 var(--turq);transform-origin:bottom right;opacity:0;visibility:hidden;scale:.8;translate:0 14px;transition:opacity .2s,scale .3s cubic-bezier(.3,1.5,.5,1),translate .3s cubic-bezier(.3,1.5,.5,1),visibility 0s .3s}
 .music[data-open] .music-card{opacity:1;visibility:visible;scale:1;translate:0 0;transition-delay:0s}

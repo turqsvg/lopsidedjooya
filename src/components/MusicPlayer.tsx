@@ -127,15 +127,30 @@ export function MusicPlayer() {
     return () => { window.removeEventListener('bgm:request', ask); window.removeEventListener('bgm:toggle', flip); };
   }, []);
 
-  // The player and the lyrics wear the Gehlee section's pink only while that section is on screen.
+  // The player and the lyrics blend into the Gehlee section's pink as that section's edge passes them.
+  // --zone is 0 (usual turquoise/yellow) .. 1 (pink), tied to where the section really is on screen:
+  // the reference line is the player's own height near the bottom of the viewport.
   useEffect(() => {
     const el = document.getElementById('gehlee');
-    if (!el || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) document.body.dataset.zone = 'gehlee'; else delete document.body.dataset.zone;
-    }, { rootMargin: '-40% 0px -40% 0px' });
-    io.observe(el);
-    return () => { io.disconnect(); delete document.body.dataset.zone; };
+    if (!el) return;
+    const RAMP = 70; // px of scroll over which the colours blend while the edge crosses the player
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const ref = window.innerHeight - 46;
+      const z = Math.min(1, Math.max(0, (ref - r.top) / RAMP + 0.5)) * Math.min(1, Math.max(0, (r.bottom - ref) / RAMP + 0.5));
+      document.body.style.setProperty('--zone', z.toFixed(3));
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue);
+      if (raf) cancelAnimationFrame(raf);
+      document.body.style.removeProperty('--zone');
+    };
   }, []);
 
   // Follow the song to show the current lyric line.
