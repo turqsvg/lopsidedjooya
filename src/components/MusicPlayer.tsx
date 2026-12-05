@@ -8,6 +8,9 @@ const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 const shuffled = <T,>(a: T[]): T[] => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 /** Try to start the music as soon as the site opens. Browsers often block sound until the first click or tap, so it then starts on that first interaction. */
 const AUTOPLAY = true;
+/** What the other tabs are playing right now (song, position, playing or not). A new tab continues from it while it is recent. */
+const NOW_KEY = 'music-now';
+const FRESH_MS = 30 * 60 * 1000;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
@@ -71,11 +74,20 @@ export function MusicPlayer() {
   const readyRef = useRef(false);
   const loadedRef = useRef(defaultTrackId);       // the song the player was created with
   const timers = useRef<{ load: number; err: number }>({ load: 0, err: 0 });
+  const tabId = useRef(Math.random().toString(36).slice(2));
+  const chan = useRef<BroadcastChannel | null>(null);   // talks to the other open tabs of this site
+  const seekOnReady = useRef(0);                         // continue a song another tab was playing from here (seconds)
+  const wasPlaying = useRef(false);
 
   const setStat = (s: Status) => { statusRef.current = s; setStatus(s); };
   const persist = (patch: Partial<Prefs>) => {
     prefs.current = { ...prefs.current, ...patch };
     try { localStorage.setItem('music', JSON.stringify(prefs.current)); } catch {}
+  };
+
+  /** Tell the other tabs (through storage) which song this tab is on and how far in it is. */
+  const writeNow = (t?: number, playing?: boolean) => {
+    try { localStorage.setItem(NOW_KEY, JSON.stringify({ id: trackRef.current, t: t ?? player.current?.getCurrentTime?.() ?? 0, playing: playing ?? statusRef.current === 'playing', at: Date.now() })); } catch {}
   };
 
   const start = useCallback(async () => {
@@ -97,6 +109,8 @@ export function MusicPlayer() {
             if (prefs.current.muted) e.target.mute();
             // A song was picked while the player was still starting up: switch to it now.
             if (trackRef.current !== loadedRef.current) { setStat('loading'); e.target.loadVideoById(trackRef.current); return; }
+            if (seekOnReady.current > 1) { try { e.target.seekTo(seekOnReady.current, true); } catch {} }
+            seekOnReady.current = 0;
             if (prefs.current.wants) e.target.playVideo(); else setStat('paused');
           },
           onAutoplayBlocked: () => setStat('paused'),
@@ -113,15 +127,50 @@ export function MusicPlayer() {
   }, []);
 
   useEffect(() => {
+    // Pick up where the other tabs are: the song they last played, and how far into it they are.
     try {
-      const saved = JSON.parse(localStorage.getItem('music') || 'null');
-      if (saved && typeof saved.volume === 'number') {
-        const m: Mode = isMode(saved.mode) ? saved.mode : 'all';
-        prefs.current = { volume: saved.volume, muted: !!saved.muted, wants: saved.wants !== false, lyrics: saved.lyrics !== false, mode: m, shuffle: !!saved.shuffle };
-        setVolume(saved.volume); setMuted(!!saved.muted); setShowLyrics(saved.lyrics !== false);
-        modeRef.current = m; setModeState(m);
-        if (saved.shuffle) { shuffleRef.current = true; setShuffle(true); rebuildQueue(trackRef.current); }
+      const n = JSON.parse(localStorage.getItem(NOW_KEY) || 'null');
+      if (n && typeof n.id === 'string' && Date.now() - n.at < FRESH_MS && tracks.some((t) => t.id === n.id)) {
+        trackRef.current = n.id; loadedRef.current = n.id; setTrackId(n.id);
+        if (n.playing && Date.now() - n.at < 8000) seekOnReady.current = (n.t || 0) + (Date.now() - n.at) / 1000;
       }
+    } catch {}
+    // Settings (volume, mode, shuffle, lyrics, play/pause wish) are shared by every tab.
+    const apply = (saved: any, live: boolean) => {
+      if (!saved || typeof saved.volume !== 'number') return;
+      const m: Mode = isMode(saved.mode) ? saved.mode : 'all';
+      prefs.current = { volume: saved.volume, muted: !!saved.muted, wants: saved.wants !== false, lyrics: saved.lyrics !== false, mode: m, shuffle: !!saved.shuffle };
+      setVolume(saved.volume); setMuted(!!saved.muted); setShowLyrics(saved.lyrics !== false);
+      modeRef.current = m; setModeState(m);
+      const sh = !!saved.shuffle;
+      if (sh !== shuffleRef.current) { shuffleRef.current = sh; setShuffle(sh); if (sh) rebuildQueue(trackRef.current); }
+      if (live) {
+        const p = player.current;
+        if (p && readyRef.current) { try { p.setVolume(saved.volume); if (saved.muted) p.mute(); else p.unMute(); } catch {} }
+      }
+    };
+    try { apply(JSON.parse(localStorage.getItem('music') || 'null'), false); } catch {}
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'music' || !e.newValue) return;
+      try { apply(JSON.parse(e.newValue), true); } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    // Only one tab plays at a time: when another tab starts a song, this one goes quiet and shows the same song.
+    let ch: BroadcastChannel | null = null;
+    try {
+      ch = new BroadcastChannel('lopsided-music');
+      chan.current = ch;
+      ch.onmessage = (ev) => {
+        const m = ev.data;
+        if (!m || m.type !== 'playing' || m.from === tabId.current) return;
+        const p = player.current;
+        if (p && statusRef.current === 'playing') { try { p.pauseVideo(); } catch {} } // not saved: the music is still wanted, just in the other tab
+        if (typeof m.id === 'string' && m.id !== trackRef.current && tracks.some((t) => t.id === m.id)) {
+          trackRef.current = m.id; setTrackId(m.id); setLine(-1);
+          if (shuffleRef.current) rebuildQueue(m.id);
+          if (p && readyRef.current) { try { p.cueVideoById(m.id); } catch {} } // loads the song without playing it
+        }
+      };
     } catch {}
     if (AUTOPLAY && prefs.current.wants) start();
 
@@ -137,6 +186,9 @@ export function MusicPlayer() {
     evs.forEach((n) => window.addEventListener(n, resume, { passive: true }));
     return () => {
       evs.forEach((n) => window.removeEventListener(n, resume));
+      window.removeEventListener('storage', onStorage);
+      try { ch?.close(); } catch {}
+      chan.current = null;
       try { player.current?.destroy(); } catch {}
       player.current = null; readyRef.current = false;
       window.clearTimeout(timers.current.load); window.clearTimeout(timers.current.err);
@@ -147,6 +199,16 @@ export function MusicPlayer() {
   // and let them play/pause it.
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('bgm:state', { detail: { status } }));
+  }, [status]);
+  // While this tab plays: tell the other tabs (they go quiet and show the same song) and keep the shared position fresh.
+  useEffect(() => {
+    if (status !== 'playing') { if (wasPlaying.current) { wasPlaying.current = false; writeNow(undefined, false); } return; }
+    wasPlaying.current = true;
+    try { chan.current?.postMessage({ type: 'playing', id: trackRef.current, from: tabId.current }); } catch {}
+    writeNow();
+    const id = window.setInterval(() => writeNow(), 2000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
   useEffect(() => {
     const t = trackById(trackId);
@@ -228,6 +290,7 @@ export function MusicPlayer() {
     endedRef.current = false; setFinished(false);
     window.clearTimeout(timers.current.err); setTrackErr('');
     trackRef.current = id; setTrackId(id);
+    writeNow(0, false); // other tabs (and new ones) now know which song this is
     setLine(-1); // never leave the previous song's lyric on screen
     const p = player.current;
     if (!p) { start(); return; }        // not created yet (or the API had failed): create it with this song
