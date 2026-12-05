@@ -602,3 +602,50 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 .music-list::-webkit-scrollbar-thumb:hover{background:var(--yellow)}
 .music-list::-webkit-scrollbar-thumb:active{background:var(--text)}
 @supports not selector(::-webkit-scrollbar){.music-list{scrollbar-width:thin;scrollbar-color:var(--turq) transparent}}
+
+/* ---------- Playback mode switch (Repeat 1 / Play once / Marathon) ---------- */
+.music-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.music-modebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font-weight:800;font-size:.72rem;line-height:1.1;transition:background .15s,border-color .15s,color .15s}
+.music-modebtn svg{font-size:1.15rem}
+.music-modebtn:hover{border-color:var(--accent)}
+.music-modebtn[aria-pressed=true]{background:var(--turq);border-color:var(--text);color:var(--m-ink)}
+.mode-ico{position:relative;display:inline-grid;place-items:center}
+.mode-ico i{position:absolute;font:900 .5rem/1 ui-monospace,Menlo,Consolas,monospace;font-style:normal}
+
+/* ---------- Stream Closer (Gehlee's pink section) ---------- */
+.fc-stream{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,44px);max-width:980px;margin:clamp(40px,6vw,72px) auto 0;padding:clamp(18px,3vw,30px);background:var(--pk-surface);color:var(--pk-text);border:3px solid var(--pk-accent);border-radius:28px;box-shadow:10px 10px 0 var(--pk-shadow);overflow:hidden}
+.fc-stream::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 0 0,var(--pk-glow),transparent 70%),repeating-linear-gradient(135deg,var(--pk-hatch) 0 2px,transparent 2px 20px)}
+.fc-stream .fc-spark,.fc-stream .fc-heart{position:absolute;fill:var(--pk-hot);pointer-events:none;z-index:-1}
+.fc-stream .k1{width:26px;top:14px;right:22px}
+.fc-stream .k2{width:16px;bottom:18px;right:64px;fill:var(--pk-accent)}
+.fc-stream .k3{width:22px;bottom:16px;left:18px;opacity:.7}
+.fc-stream-art{position:relative;aspect-ratio:1;overflow:hidden;border:5px solid var(--pk-text);border-radius:22px;background:linear-gradient(135deg,var(--pk-hot),var(--pk-soft));box-shadow:7px 8px 0 var(--pk-hot);rotate:-3deg;transition:rotate .3s cubic-bezier(.3,1.8,.5,1)}
+.fc-stream:hover .fc-stream-art{rotate:0deg}
+.fc-stream-art img{display:block;width:100%;height:100%;object-fit:cover;scale:1.4}
+.fc-stream-art .eq{position:absolute;left:10px;bottom:10px;height:22px;gap:3px;padding:4px 7px;border-radius:99px;background:var(--pk-hot)}
+.fc-stream-art .eq i{width:4px;background:var(--pk-on-hot);box-shadow:none;opacity:.5;animation-play-state:paused;scale:1 .3}
+.fc-stream[data-playing] .fc-stream-art .eq i{opacity:1;animation-play-state:running}
+.fc-stream-body{display:grid;gap:12px;min-width:0}
+.fc-stream-body>small{justify-self:start;padding:3px 12px;border-radius:99px;background:var(--pk-hot);color:var(--pk-on-hot);font:800 .72rem ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em}
+.fc-stream-body h3{font:900 clamp(2rem,5vw,3.4rem)/.95 var(--display);font-stretch:125%;color:var(--pk-title);text-shadow:3px 4px 0 var(--pk-title-shadow)}
+.fc-stream-body p{color:var(--pk-muted);font-weight:600;max-width:46ch}
+.fc-stream-body p b{color:var(--pk-text)}
+.fc-stream-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.fc-stream-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:3px solid var(--pk-text);border-radius:18px;box-shadow:5px 5px 0 var(--pk-text);text-decoration:none;transition:translate .15s,box-shadow .15s,filter .15s}
+.fc-stream-btn:hover{translate:-2px -3px;box-shadow:7px 8px 0 var(--pk-text);filter:brightness(1.06)}
+.fc-stream-btn:active{translate:2px 2px;box-shadow:2px 2px 0 var(--pk-text)}
+.fc-stream-btn>svg:first-child{font-size:2rem}
+.fc-stream-btn>svg:last-child{font-size:1.2rem}
+.fc-stream-btn span{display:grid;line-height:1.05;min-width:0}
+.fc-stream-btn small{font-weight:700;font-size:.72rem;opacity:.85}
+.fc-stream-btn b{font:900 1.3rem/1.05 var(--display);font-stretch:110%}
+.fc-stream-btn.spotify{background:#1db954;color:#06210f}
+.fc-stream-btn.youtube{background:#ff0033;color:#fff}
+.fc-stream-here{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;border:2px solid var(--pk-accent);background:transparent;color:var(--pk-text);font-weight:800;font-size:.9rem;text-align:left;transition:background .15s,color .15s}
+.fc-stream-here:hover,.fc-stream-here[aria-pressed=true]{background:var(--pk-hot);color:var(--pk-on-hot);border-color:var(--pk-text)}
+@media(max-width:720px){
+  .fc-stream{grid-template-columns:minmax(0,1fr)}
+  .fc-stream-art{width:min(210px,62%);justify-self:center}
+}
+@media(max-width:480px){.fc-stream-btns{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fc-stream-art,.fc-stream-btn{transition:none}}

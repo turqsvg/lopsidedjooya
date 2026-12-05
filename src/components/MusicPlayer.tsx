@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FiPlay, FiPause, FiVolume2, FiVolumeX, FiMusic, FiArrowUpRight, FiType, FiSkipBack, FiSkipForward, FiShuffle, FiList, FiChevronDown } from 'react-icons/fi';
+import { FiPlay, FiPause, FiVolume2, FiVolumeX, FiMusic, FiArrowUpRight, FiType, FiSkipBack, FiSkipForward, FiShuffle, FiList, FiChevronDown, FiRepeat, FiArrowRight } from 'react-icons/fi';
 import { tracks, trackById, defaultTrackId } from '@content/music';
 
 /** The songs (and which one opens first) live in content/music.ts. */
@@ -29,7 +29,15 @@ function loadApi(): Promise<void> {
 }
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
-type Prefs = { volume: number; muted: boolean; wants: boolean; lyrics: boolean };
+type Mode = 'one' | 'once' | 'all';
+type Prefs = { volume: number; muted: boolean; wants: boolean; lyrics: boolean; mode: Mode; shuffle: boolean };
+/** How the playlist behaves when a song ends. Shuffle is separate and works with every mode. */
+const modes: { id: Mode; label: string; title: string; note: string }[] = [
+  { id: 'one', label: 'Repeat 1', title: 'Repeat one: this song plays again and again', note: 'Repeat one · this song loops' },
+  { id: 'once', label: 'Play once', title: 'Play all once: the whole list one time, then stop', note: 'Play once · the whole list, then it stops' },
+  { id: 'all', label: 'Marathon', title: 'Marathon: the whole list, again and again', note: 'Marathon · the list starts over when it ends' },
+];
+const isMode = (m: unknown): m is Mode => m === 'one' || m === 'once' || m === 'all';
 
 export function MusicPlayer() {
   const [status, setStatus] = useState<Status>('idle');
@@ -44,6 +52,8 @@ export function MusicPlayer() {
   const [seen, setSeen] = useState(false);
   const [trackId, setTrackId] = useState(defaultTrackId);
   const [shuffle, setShuffle] = useState(false);
+  const [mode, setModeState] = useState<Mode>('all');
+  const [finished, setFinished] = useState(false); // 'Play once' reached the end of the list
   const [listOpen, setListOpen] = useState(false);
   const [bad, setBad] = useState<string[]>([]); // songs YouTube would not play here (embedding off, removed...)
   const [trackErr, setTrackErr] = useState('');
@@ -51,9 +61,11 @@ export function MusicPlayer() {
   const host = useRef<HTMLSpanElement>(null);
   const player = useRef<any>(null);
   const statusRef = useRef<Status>('idle');
-  const prefs = useRef<Prefs>({ volume: 50, muted: false, wants: true, lyrics: true });
+  const prefs = useRef<Prefs>({ volume: 50, muted: false, wants: true, lyrics: true, mode: 'all', shuffle: false });
   const trackRef = useRef(defaultTrackId);       // the song that should be playing right now
   const shuffleRef = useRef(false);
+  const modeRef = useRef<Mode>('all');
+  const endedRef = useRef(false);                // 'Play once' finished: do not auto-restart on the next click
   const queue = useRef<{ order: string[]; pos: number }>({ order: [], pos: 0 }); // shuffle order: current song first, then the rest
   const badRef = useRef(new Set<string>());
   const readyRef = useRef(false);
@@ -104,8 +116,11 @@ export function MusicPlayer() {
     try {
       const saved = JSON.parse(localStorage.getItem('music') || 'null');
       if (saved && typeof saved.volume === 'number') {
-        prefs.current = { volume: saved.volume, muted: !!saved.muted, wants: saved.wants !== false, lyrics: saved.lyrics !== false };
+        const m: Mode = isMode(saved.mode) ? saved.mode : 'all';
+        prefs.current = { volume: saved.volume, muted: !!saved.muted, wants: saved.wants !== false, lyrics: saved.lyrics !== false, mode: m, shuffle: !!saved.shuffle };
         setVolume(saved.volume); setMuted(!!saved.muted); setShowLyrics(saved.lyrics !== false);
+        modeRef.current = m; setModeState(m);
+        if (saved.shuffle) { shuffleRef.current = true; setShuffle(true); rebuildQueue(trackRef.current); }
       }
     } catch {}
     if (AUTOPLAY && prefs.current.wants) start();
@@ -113,7 +128,7 @@ export function MusicPlayer() {
     // Browsers only allow sound after a click, tap or key press: start (or resume) on the first one.
     const resume = (e: Event) => {
       if (box.current?.contains(e.target as Node)) return;
-      if (!AUTOPLAY || !prefs.current.wants) return;
+      if (!AUTOPLAY || !prefs.current.wants || endedRef.current) return;
       const p = player.current;
       if (!p) { start(); return; }
       if (statusRef.current === 'paused') p.playVideo();
@@ -147,9 +162,11 @@ export function MusicPlayer() {
     const choose = (e: Event) => { const id = (e as CustomEvent<{ id?: string }>).detail?.id; if (id) selectRef.current(id); };
     window.addEventListener('bgm:request', ask);
     window.addEventListener('bgm:toggle', flip);
+    const hush = () => { const p = player.current; if (p && statusRef.current === 'playing') { persist({ wants: false }); p.pauseVideo(); } };
     window.addEventListener('bgm:select', choose);
+    window.addEventListener('bgm:pause', hush);
     ask();
-    return () => { window.removeEventListener('bgm:request', ask); window.removeEventListener('bgm:toggle', flip); window.removeEventListener('bgm:select', choose); };
+    return () => { window.removeEventListener('bgm:request', ask); window.removeEventListener('bgm:toggle', flip); window.removeEventListener('bgm:select', choose); window.removeEventListener('bgm:pause', hush); };
   }, []);
 
   // The player and the lyrics blend into the Gehlee section's pink as that section's edge passes them.
@@ -208,6 +225,7 @@ export function MusicPlayer() {
   /** Switch the player to a song (every way of changing songs ends up here). */
   const load = (id: string) => {
     persist({ wants: true });
+    endedRef.current = false; setFinished(false);
     window.clearTimeout(timers.current.err); setTrackErr('');
     trackRef.current = id; setTrackId(id);
     setLine(-1); // never leave the previous song's lyric on screen
@@ -234,7 +252,7 @@ export function MusicPlayer() {
   };
   const selectRef = useRef<(id: string) => void>(() => {});
   selectRef.current = select;
-  const restart = () => { const p = player.current; if (p) { p.seekTo(0, true); p.playVideo(); persist({ wants: true }); } };
+  const restart = () => { const p = player.current; if (p) { endedRef.current = false; setFinished(false); p.seekTo(0, true); p.playVideo(); persist({ wants: true }); } };
   /** dir 1 = next, -1 = previous. Follows the shuffle order when shuffle is on, the A-Z list otherwise. */
   const step = (dir: 1 | -1) => {
     const ids = playableIds();
@@ -262,12 +280,44 @@ export function MusicPlayer() {
   };
   const toggleShuffle = () => {
     const next = !shuffleRef.current;
-    shuffleRef.current = next; setShuffle(next);
+    shuffleRef.current = next; setShuffle(next); persist({ shuffle: next });
     if (next) rebuildQueue(trackRef.current);
+  };
+  const setMode = (m: Mode) => { modeRef.current = m; setModeState(m); persist({ mode: m }); };
+  /** The song that follows the current one WITHOUT wrapping round (used by 'Play once'); null at the end of the list. */
+  const upcoming = (): { id: string; pos: number } | null => {
+    if (shuffleRef.current) {
+      const q = queue.current;
+      let pos = q.pos + 1;
+      while (pos < q.order.length && badRef.current.has(q.order[pos])) pos++;
+      return pos < q.order.length ? { id: q.order[pos], pos } : null;
+    }
+    const i = tracks.findIndex((t) => t.id === trackRef.current);
+    for (let k = i + 1; k < tracks.length; k++) if (!badRef.current.has(tracks[k].id)) return { id: tracks[k].id, pos: 0 };
+    return null;
+  };
+  /** 'Play once' reached the end: stop, and remember it so the next press of play starts the list again from the top. */
+  const finish = () => {
+    endedRef.current = true; setFinished(true); setLine(-1);
+    try { player.current?.stopVideo(); } catch {}
+    setStat('paused');
+  };
+  const replayAll = () => {
+    const ids = playableIds();
+    if (!ids.length) return;
+    if (shuffleRef.current) { const order = shuffled(ids); queue.current = { order, pos: 0 }; load(order[0]); } else load(ids[0]);
   };
   // A song ended: shuffle moves on to a random one, otherwise the chosen song repeats (as the BGM always did).
   const onEndedRef = useRef<() => void>(() => {});
-  onEndedRef.current = () => { if (shuffleRef.current) step(1); else restart(); };
+  onEndedRef.current = () => {
+    const m = modeRef.current;
+    if (m === 'one') { restart(); return; }
+    if (m === 'all') { step(1); return; } // follows A to Z, or the shuffle order; wraps round (reshuffles) at the end
+    const nx = upcoming();                // 'once'
+    if (!nx) { finish(); return; }
+    if (shuffleRef.current) queue.current.pos = nx.pos;
+    load(nx.id);
+  };
   // YouTube refused this song (embedding switched off, removed, region...): remember it, say so, and move to one that plays.
   const onTrackErrorRef = useRef<() => void>(() => {});
   onTrackErrorRef.current = () => {
@@ -276,7 +326,7 @@ export function MusicPlayer() {
     window.clearTimeout(timers.current.load);
     if (playableIds().length) {
       if (shuffleRef.current) { const q = queue.current; const at = q.order.indexOf(id); if (at >= 0) { q.order.splice(at, 1); q.pos = at - 1; } }
-      step(1); // switching clears any old message, so the notice is set after it
+      if (modeRef.current === 'once' && !upcoming()) finish(); else step(1); // switching clears any old message, so the notice is set after it
       setTrackErr(`“${trackById(id).title}” can’t be played here, so it was skipped.`);
       window.clearTimeout(timers.current.err);
       timers.current.err = window.setTimeout(() => setTrackErr(''), 9000);
@@ -286,6 +336,7 @@ export function MusicPlayer() {
   const toggle = () => {
     const p = player.current;
     if (!p) { persist({ wants: true }); start(); return; }
+    if (endedRef.current && statusRef.current !== 'playing') { replayAll(); return; }
     if (statusRef.current === 'playing') { persist({ wants: false }); p.pauseVideo(); }
     else if (badRef.current.has(trackRef.current)) { step(1); }
     else { persist({ wants: true }); p.playVideo(); }
@@ -373,9 +424,17 @@ export function MusicPlayer() {
               {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
             </button>
             <button className="icon-btn" onClick={() => step(1)} aria-label="Next song" title="Next song"><FiSkipForward aria-hidden /></button>
-            <button className="icon-btn shuf" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle} title={shuffle ? 'Shuffle is on: random order' : 'Shuffle off: your pick repeats'}><FiShuffle aria-hidden /></button>
+            <button className="icon-btn shuf" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle} title={shuffle ? 'Shuffle is on: random order' : 'Shuffle is off: A to Z order'}><FiShuffle aria-hidden /></button>
           </div>
-          <p className="music-mode">{shuffle ? 'Shuffle on · songs play in random order' : 'Shuffle off · your pick repeats'}</p>
+          <div className="music-modes" role="group" aria-label="Playback mode">
+            {modes.map((m) => (
+              <button key={m.id} className="music-modebtn" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} title={m.title}>
+                {m.id === 'one' ? <span className="mode-ico"><FiRepeat aria-hidden /><i aria-hidden>1</i></span> : m.id === 'once' ? <FiArrowRight aria-hidden /> : <FiRepeat aria-hidden />}
+                <span>{m.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="music-mode" role="status">{finished ? 'The list is finished · press play to start it again' : `${modes.find((m) => m.id === mode)!.note}${mode === 'one' ? '' : shuffle ? ' · shuffled' : ' · A to Z'}`}</p>
           <div className="music-ctl">
             <button className="icon-btn" onClick={toggleMute} aria-label={muted ? 'Unmute music' : 'Mute music'} aria-pressed={muted} title={muted ? 'Unmute' : 'Mute'}>
               {muted || volume === 0 ? <FiVolumeX aria-hidden /> : <FiVolume2 aria-hidden />}

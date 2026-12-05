@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight, FiHeart, FiMapPin, FiPause, FiPlay, FiUsers, FiArrowUpRight } from 'react-icons/fi';
+import { FaSpotify, FaYoutube } from 'react-icons/fa';
 import { fanChapters, fanReasons, nanVideos } from '@content/about';
+import { closerLinks } from '@content/music';
 
 import { meetSize } from '@/lib/gehlee';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
-const BGM_ID = 'IdZEv52a1ig';
+const BGM_ID = 'IdZEv52a1ig'; // Closer by GEHLEE (same video as closerLinks.youtube)
 
 /** YouTube thumbnail that hides itself (showing the pink gradient behind it) if it cannot load, even if it failed before hydration. */
 function Thumb({ id }: { id: string }) {
@@ -48,6 +50,48 @@ function BgmCard() {
       <button className="fc-bgm-pick" onClick={() => window.dispatchEvent(new CustomEvent('bgm:select', { detail: { id: BGM_ID } }))} disabled={err} aria-pressed={isDefault && playing} aria-label={isDefault ? (playing ? 'Closer by GEHLEE is playing' : 'Play Closer by GEHLEE') : 'Switch to Closer by GEHLEE'}>
         <FiHeart aria-hidden /> {isDefault && playing ? 'Playing Closer' : 'Play Gehlee’s Closer'} <small>lyrics on</small>
       </button>
+    </section>
+  );
+}
+
+/* ---------- “Stream Closer” (Spotify + YouTube) ---------- */
+function StreamCloser() {
+  const [status, setStatus] = useState('idle');
+  const [id, setId] = useState('');
+  useEffect(() => {
+    const on = (e: Event) => setStatus((e as CustomEvent<{ status: string }>).detail.status);
+    const onTrack = (e: Event) => setId((e as CustomEvent<{ id: string }>).detail.id);
+    window.addEventListener('bgm:state', on);
+    window.addEventListener('bgm:track', onTrack);
+    window.dispatchEvent(new Event('bgm:request'));
+    return () => { window.removeEventListener('bgm:state', on); window.removeEventListener('bgm:track', onTrack); };
+  }, []);
+  const hereNow = id === BGM_ID && status === 'playing';
+  // Streaming opens in a new tab: pause the site's BGM first so the two never play over each other.
+  const hush = () => window.dispatchEvent(new Event('bgm:pause'));
+  return (
+    <section className="fc-stream" data-playing={hereNow ? '' : undefined} aria-labelledby="fc-stream-h">
+      <Spark className="k1" /><Spark className="k2" /><Heart className="k3" />
+      <div className="fc-stream-art" aria-hidden>
+        <Thumb id={BGM_ID} />
+        <span className="eq"><i /><i /><i /><i /><i /></span>
+      </div>
+      <div className="fc-stream-body">
+        <small>new on repeat ♡</small>
+        <h3 id="fc-stream-h">Stream “Closer”</h3>
+        <p>Gehlee’s <b>“Closer”</b> is out on Spotify and YouTube. Pick your favourite place to listen. Every play is a little cheer for her.</p>
+        <div className="fc-stream-btns">
+          <a className="fc-stream-btn spotify" href={closerLinks.spotify} target="_blank" rel="noopener noreferrer" onClick={hush} aria-label="Listen to Closer by GEHLEE on Spotify (opens in a new tab)">
+            <FaSpotify aria-hidden /><span><small>Listen on</small><b>Spotify</b></span><FiArrowUpRight aria-hidden />
+          </a>
+          <a className="fc-stream-btn youtube" href={closerLinks.youtube} target="_blank" rel="noopener noreferrer" onClick={hush} aria-label="Watch Closer by GEHLEE on YouTube (opens in a new tab)">
+            <FaYoutube aria-hidden /><span><small>Watch on</small><b>YouTube</b></span><FiArrowUpRight aria-hidden />
+          </a>
+        </div>
+        <button className="fc-stream-here" onClick={() => window.dispatchEvent(new CustomEvent('bgm:select', { detail: { id: BGM_ID } }))} aria-pressed={hereNow}>
+          {hereNow ? <FiHeart aria-hidden /> : <FiPlay aria-hidden />} {hereNow ? 'Playing here with floating lyrics' : 'Play it here, with floating lyrics'}
+        </button>
+      </div>
     </section>
   );
 }
@@ -142,6 +186,7 @@ export function FanCorner() {
   };
 
   return (
+    <>
     <div className="fc-grid">
       <div className="fc-side">
         <div className="fc-card">
@@ -187,5 +232,7 @@ export function FanCorner() {
       </div>
       </div>
     </div>
+    <StreamCloser />
+    </>
   );
 }

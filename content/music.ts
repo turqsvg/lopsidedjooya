@@ -9,6 +9,12 @@ import { lyrics as closerLyrics, lyricsOffset as closerLyricsOffset, type LyricL
 
 export type Track = { id: string; title: string; artist: string; lyrics?: LyricLine[]; lyricsOffset?: number };
 
+/** Where to stream Closer by GEHLEE (used by the "Stream Closer" section in the Gehlee corner). The YouTube link is the same video the BGM plays. */
+export const closerLinks = {
+  spotify: 'https://open.spotify.com/track/7D2ZnXa4KgOg68ojItelCe',
+  youtube: 'https://www.youtube.com/watch?v=IdZEv52a1ig',
+};
+
 /** The song the site opens with (and the one the pink Gehlee card calls "my BGM"). */
 export const defaultTrackId = 'IdZEv52a1ig';
 
