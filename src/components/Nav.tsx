@@ -146,11 +146,7 @@ export function Nav({ mark }: { mark: ReactNode }) {
         <Link href="/" className="brand" tabIndex={-1} onClick={() => setOpen(false)}>{mark}{site.alias}</Link>
         <nav className="nav-desktop"><ul>{makeItems(true)}</ul></nav>
         <div className="nav-actions">
-<<<<<<< HEAD
-          <ThemeToggle twin />
-=======
           <NavTools twin />
->>>>>>> 74f307c (Update site: BGM playlist with Closer in Gehlee section, plus other updates)
           <button className="icon-btn menu-btn" tabIndex={-1} onClick={() => setOpen(!open)}>
             {open ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
           </button>
