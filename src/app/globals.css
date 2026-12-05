@@ -681,3 +681,6 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 @media(max-height:700px){.music-now{grid-template-columns:minmax(0,1fr)}.music-now .music-thumb{display:none}}
 @media(max-height:540px){.music-card{overflow-y:auto}}
 [data-level] :is(.music-now .music-thumb,.music-yt){rotate:0deg}
+
+/* Stream Closer buttons stay straight (the card, title, tag and cover keep their tilt) */
+.fc-stream-btn.spotify,.fc-stream-btn.youtube,.fc-stream-here{rotate:0deg}
