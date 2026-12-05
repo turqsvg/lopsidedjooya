@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { chibi, comics, manhwa, thumb, full, type Piece } from '@/lib/artworks';
 import { Lightbox } from './Lightbox';
+import { ArtImg } from './ArtImg';
 
 const tabs = [
   { id: 'chibi', label: 'Chibi', count: chibi.length },
@@ -14,7 +15,7 @@ type Tab = (typeof tabs)[number]['id'];
 function Tile({ p, onOpen, className = '' }: { p: Piece; onOpen: () => void; className?: string }) {
   return (
     <button className={`tile ${className}`} onClick={onOpen} aria-label={`View ${p.alt}`}>
-      <img src={thumb(p)} width={p.width} height={p.height} alt={p.alt} loading="lazy" decoding="async" />
+      <ArtImg p={p} kind="thumb" loading="lazy" decoding="async" />
     </button>
   );
 }

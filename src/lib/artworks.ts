@@ -1,9 +1,19 @@
-export type Piece = { src: string; width: number; height: number; alt: string };
+export type Piece = {
+  src: string; width: number; height: number; alt: string;
+  /** Animated piece: <src>-t.webp / <src>-f.webp are animated, <src>-s.webp is a still frame shown to visitors who prefer reduced motion. */
+  animated?: boolean;
+  /** Download file, if it is not the usual /assets/art-hq/<same path>.jpg */
+  orig?: string;
+};
 /** Files are organised by category in /public/assets/art (chibi/, comics/<series>/, manhwa/<group>/). Each piece has <src>-t.webp (thumbnail) and <src>-f.webp (full size). */
 export const thumb = (p: Piece) => `${p.src}-t.webp`;
 export const full = (p: Piece) => `${p.src}-f.webp`;
+export const still = (p: Piece) => `${p.src}-s.webp`;
+/** Highest-quality file for the Download button. The untouched originals live in /public/assets/art-hq (same folders and names as the site images). */
+export const original = (p: Piece) => p.orig ?? `${p.src.replace('/assets/art/', '/assets/art-hq/')}.jpg`;
 
 export const chibi: Piece[] = [
+    { src: '/assets/art/chibi/peeking-blanket', width: 720, height: 720, alt: 'Animated chibi artwork: a chibi peeking over a yellow blanket', animated: true, orig: '/assets/art-hq/chibi/peeking-blanket.gif' },
     { src: '/assets/art/chibi/HX7CKErbkAAaAn6-1', width: 900, height: 900, alt: 'Chibi artwork 1' },
     { src: '/assets/art/chibi/HXDHbBvaEAAim4e', width: 880, height: 900, alt: 'Chibi artwork 2' },
     { src: '/assets/art/chibi/HXDIMTpaUAAhb54', width: 900, height: 386, alt: 'Chibi artwork 3' },

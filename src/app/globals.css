@@ -721,3 +721,13 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 .fc-bgm-btn{align-self:start}
 [data-level] .fc-bgm-yt{rotate:0deg}
 @media(max-width:600px){.fc-bgm{display:none}}
+
+/* ---------- Artwork download button (in the viewer) ---------- */
+.lb-inner>picture{display:contents}
+.lb-inner>picture>img{max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);width:auto;height:auto;object-fit:contain;border-radius:4px}
+.lb-dl{position:absolute;top:14px;left:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--white);border-radius:99px;background:var(--black);color:var(--white);font-weight:800;font-size:.95rem;text-decoration:none;box-shadow:3px 3px 0 var(--turq);transition:translate .15s,box-shadow .15s,background .15s,color .15s}
+.lb-dl svg{font-size:1.15rem}
+.lb-dl:hover,.lb-dl:focus-visible{background:var(--turq);color:var(--black);translate:-1px -2px;box-shadow:5px 6px 0 var(--white)}
+@media(max-width:560px){.lb-dl{top:12px;left:10px;padding:8px 14px;font-size:.9rem}}
+
+.art-anim{background:#fffafc}

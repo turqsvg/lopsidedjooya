@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef } from 'react';
-import { FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import { full, type Piece } from '@/lib/artworks';
+import { FiX, FiChevronLeft, FiChevronRight, FiDownload } from 'react-icons/fi';
+import { original, type Piece } from '@/lib/artworks';
+import { ArtImg } from './ArtImg';
 
 /** Full-size viewer. `index` is the open item (null = closed). Focus returns to the opener on close. */
 export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: number | null; onIndex: (i: number | null) => void }) {
@@ -30,7 +31,10 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
     <dialog ref={dialog} className="lightbox" aria-label="Artwork viewer" onClose={() => onIndex(null)} onClick={shut}>
       {cur && (
         <div className="lb-inner" onClick={shut}>
-          <img key={cur.src} src={full(cur)} width={cur.width} height={cur.height} alt={cur.alt} />
+          <ArtImg key={cur.src} p={cur} kind="full" />
+          <a className="lb-dl" href={original(cur)} download={`lopsidedjooya-art-${original(cur).split('/').pop()}`} title="Download the original, full-resolution file">
+            <FiDownload aria-hidden /> Download {original(cur).split('.').pop()?.toUpperCase()}<span className="sr-only"> original, full quality: {cur.alt}</span>
+          </a>
           <button className="icon-btn lb-close" onClick={() => onIndex(null)} aria-label="Close"><FiX aria-hidden /></button>
           {n > 1 && (
             <>
