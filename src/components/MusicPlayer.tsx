@@ -413,11 +413,16 @@ export function MusicPlayer() {
       >
         <span ref={host} className="music-host" aria-hidden />
         <div className="music-card" id="music-card" inert={!open}>
-          <a className="music-thumb" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" aria-label={`Watch and stream ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>
-            {seen && <img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
-            <span>Stream on YouTube <FiArrowUpRight aria-hidden /></span>
-          </a>
-          <p className="music-msg"><b>{track.title} · {track.artist}</b>Enjoying the song? Please stream it on YouTube ♡</p>
+          <div className="music-now">
+            <a className="music-thumb" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
+              {seen && <img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
+            </a>
+            <p className="music-msg">
+              <b>{track.title}</b>
+              <span>{track.artist}</span>
+              <a className="music-yt" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" aria-label={`Watch and stream ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>Stream on YouTube <FiArrowUpRight aria-hidden /></a>
+            </p>
+          </div>
           <div className="music-ctl transport">
             <button className="icon-btn" onClick={() => step(-1)} aria-label="Previous song" title="Previous song"><FiSkipBack aria-hidden /></button>
             <button className="icon-btn play" onClick={toggle} aria-label={label} disabled={status === 'error' || status === 'loading'} title={label}>
@@ -434,7 +439,7 @@ export function MusicPlayer() {
               </button>
             ))}
           </div>
-          <p className="music-mode" role="status">{finished ? 'The list is finished · press play to start it again' : `${modes.find((m) => m.id === mode)!.note}${mode === 'one' ? '' : shuffle ? ' · shuffled' : ' · A to Z'}`}</p>
+          {finished && <p className="music-mode" role="status">The list is finished · press play to start it again</p>}
           <div className="music-ctl">
             <button className="icon-btn" onClick={toggleMute} aria-label={muted ? 'Unmute music' : 'Mute music'} aria-pressed={muted} title={muted ? 'Unmute' : 'Mute'}>
               {muted || volume === 0 ? <FiVolumeX aria-hidden /> : <FiVolume2 aria-hidden />}
