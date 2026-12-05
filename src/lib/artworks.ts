@@ -18,16 +18,16 @@ export const original = (p: Piece) => p.orig ?? `${p.src.replace('/assets/art/',
 
 export const chibi: Piece[] = [
     { slug: 'peeking-gehlee', title: 'Peeking Gehlee', src: '/assets/art/chibi/peeking-blanket', width: 720, height: 720, alt: 'Animated chibi artwork: a chibi peeking over a yellow blanket', animated: true, orig: '/assets/art-hq/chibi/peeking-blanket.gif' },
-    { slug: 'gehwyn', title: 'Gehwyn', src: '/assets/art/chibi/HX7CKErbkAAaAn6-1', width: 900, height: 900, alt: 'Chibi artwork 1' },
-    { slug: 'princess-pareh-chibi', title: 'Princess Pareh (chibi)', src: '/assets/art/chibi/HXDHbBvaEAAim4e', width: 880, height: 900, alt: 'Chibi artwork 2' },
-    { slug: 'jeolee-bioderm', title: 'Jeolee Bioderm', src: '/assets/art/chibi/HXDIMTpaUAAhb54', width: 900, height: 386, alt: 'Chibi artwork 3' },
-    { slug: 'jeolee-strawberry-marshmallow', title: 'Jeolee Strawberry Marshmallow', src: '/assets/art/chibi/HXEHwS5acAE6QkL', width: 900, height: 570, alt: 'Chibi artwork 4' },
-    { slug: 'danilee-aura', title: 'Danilee Aura', src: '/assets/art/chibi/HXKPO1jbAAAb55n', width: 900, height: 900, alt: 'Chibi artwork 5' },
-    { slug: 'gehlee-empanada', title: 'Gehlee Empanada', src: '/assets/art/chibi/HXNBJ9GbAAAn0vR', width: 900, height: 900, alt: 'Chibi artwork 6' },
-    { slug: 'jeolee-chibi', title: 'Jeolee Chibi', src: '/assets/art/chibi/HXOz8sIaUAAUDa3', width: 900, height: 900, alt: 'Chibi artwork 7' },
-    { slug: 'gehlee-blue-elegant', title: 'Gehlee Blue Elegant', src: '/assets/art/chibi/HXavXTnbUAAC6-J', width: 900, height: 900, alt: 'Chibi artwork 8' },
-    { slug: 'bbq-with-wyn', title: 'BBQ with Wyn', src: '/assets/art/chibi/HXqUcj9bMAAfiU3-1', width: 900, height: 668, alt: 'Chibi artwork 9' },
-    { slug: 'pamilya-marquez', title: 'Pamilya Marquez', src: '/assets/art/chibi/HYqRAc5bwAAt8Jj', width: 900, height: 900, alt: 'Chibi artwork 10' },
+    { slug: 'jeolee-bioderm', title: 'Jeolee Bioderm', src: '/assets/art/chibi/HX7CKErbkAAaAn6-1', width: 900, height: 900, alt: 'Chibi artwork 1' },
+    { slug: 'gehlee-empanada', title: 'Gehlee Empanada', src: '/assets/art/chibi/HXDHbBvaEAAim4e', width: 880, height: 900, alt: 'Chibi artwork 2' },
+    { slug: 'bbq-with-winwyn', title: 'BBQ with Winwyn', src: '/assets/art/chibi/HXDIMTpaUAAhb54', width: 900, height: 386, alt: 'Chibi artwork 3' },
+    { slug: 'gehwyn', title: 'Gehwyn', src: '/assets/art/chibi/HXEHwS5acAE6QkL', width: 900, height: 570, alt: 'Chibi artwork 4' },
+    { slug: 'jeolee-strawberry-marshmallow', title: 'Jeolee Strawberry Marshmallow', src: '/assets/art/chibi/HXKPO1jbAAAb55n', width: 900, height: 900, alt: 'Chibi artwork 5' },
+    { slug: 'jeolee-chibi', title: 'Jeolee Chibi', src: '/assets/art/chibi/HXNBJ9GbAAAn0vR', width: 900, height: 900, alt: 'Chibi artwork 6' },
+    { slug: 'pamilya-marquez', title: 'Pamilya Marquez', src: '/assets/art/chibi/HXOz8sIaUAAUDa3', width: 900, height: 900, alt: 'Chibi artwork 7' },
+    { slug: 'princess-pareh-chibi', title: 'Princess Pareh Chibi', src: '/assets/art/chibi/HXavXTnbUAAC6-J', width: 900, height: 900, alt: 'Chibi artwork 8' },
+    { slug: 'danilee-aura', title: 'Danilee Aura', src: '/assets/art/chibi/HXqUcj9bMAAfiU3-1', width: 900, height: 668, alt: 'Chibi artwork 9' },
+    { slug: 'gehlee-blue-elegant', title: 'Gehlee Blue Elegant', src: '/assets/art/chibi/HYqRAc5bwAAt8Jj', width: 900, height: 900, alt: 'Chibi artwork 10' },
 ];
 
 export const comics = [
