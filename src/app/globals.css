@@ -588,8 +588,8 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 .fc-bgm-body b{overflow-wrap:anywhere}
 .fc-bgm[data-long] .fc-bgm-body b{font-size:1.1rem}
 
-/* Music card: never taller than the space between the top nav (64px) and the disc, so the nav can't cover it.
-   If the screen is short, the card scrolls inside itself. */
-.music-card{max-height:calc(100dvh - 64px - 14px - 60px - 12px - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.music-card::after{display:none}
-.disc-wrap::before{content:"";position:absolute;left:-8px;right:-8px;bottom:100%;height:14px}
+/* Music card: stays below the nav (64px). The card itself never scrolls; only the song list shrinks and scrolls. */
+.music-card{display:flex;flex-direction:column;max-height:calc(100dvh - 64px - 14px - 60px - 12px - 16px)}
+.music-card>*{flex:none}
+.music-card>.music-list{flex:0 1 auto;min-height:72px;max-height:230px}
+@media(max-height:520px){.music-card{overflow-y:auto}}
