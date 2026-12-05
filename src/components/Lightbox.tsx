@@ -43,6 +43,7 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
               <FiExternalLink aria-hidden /> <span className="share-label">Open page</span><span className="sr-only">: {cur.title}</span>
             </Link>
           </div>
+          <p className="lb-name"><b>{cur.title}</b><span>{artPath(cur)}</span></p>
           <button className="icon-btn lb-close" onClick={() => onIndex(null)} aria-label="Close"><FiX aria-hidden /></button>
           {n > 1 && (
             <>

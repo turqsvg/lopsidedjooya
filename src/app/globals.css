@@ -773,3 +773,9 @@ button.lb-dl[data-copied]{background:var(--yellow);color:var(--black)}
 .artpage-pager a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--text)}
 .artpage-pager a:hover,.artpage-back a:hover{color:var(--accent)}
 [data-level] .artpage-title{rotate:0deg}
+
+/* Lightbox: artwork name + its link, just above the counter */
+.lb-name{position:absolute;bottom:38px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 10px;padding:0 64px;text-align:center;font-size:.9rem;line-height:1.2;pointer-events:none}
+.lb-name b{font-weight:800}
+.lb-name span{opacity:.75;font-weight:600}
+@media(max-width:560px){.lb-name{bottom:48px;padding:0 8px;font-size:.82rem}}
