@@ -52,7 +52,7 @@ export default async function ArtPage({ params }: { params: Promise<Params> }) {
       </figure>
 
       <div className="artpage-actions">
-        <a className="btn" href={file} download={`lopsidedjooya-art-${file.split('/').pop()}`} title="Download the original, full-resolution file">
+        <a className="btn" href={file} download={`${piece.slug}.${file.split('.').pop()}`} title="Download the original, full-resolution file">
           <FiDownload aria-hidden /> Download {file.split('.').pop()?.toUpperCase()}<span className="sr-only"> original, full quality: {piece.alt}</span>
         </a>
         <ShareActions path={artPath(piece)} title={`${piece.title} | ${site.alias}`} variant="page" />
