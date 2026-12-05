@@ -352,12 +352,12 @@ legend{margin-bottom:12px}
 .folder-body:focus-visible{outline-offset:6px}
 .tile{display:block;width:100%;padding:0;overflow:hidden;background:var(--surface);cursor:zoom-in}
 .tile img{width:100%;height:auto}
-.chibi-wall{columns:3 250px;column-gap:clamp(14px,2vw,28px)}
-.chibi-wall li{break-inside:avoid;margin-bottom:clamp(14px,2vw,28px)}
+.chibi-wall{display:flex;align-items:flex-start;gap:clamp(14px,2vw,28px)}.chibi-wall ul{flex:1 1 0;min-width:0}
+.chibi-wall li{margin-bottom:clamp(14px,2vw,28px)}
 .chibi-wall .tile{border:6px solid var(--white);box-shadow:6px 7px 0 var(--turq);rotate:-1.2deg;transition:rotate .35s cubic-bezier(.3,1.8,.5,1),box-shadow .2s}
 [data-theme=light] .chibi-wall .tile{border-color:var(--black)}
-.chibi-wall li:nth-child(even) .tile{rotate:1.2deg;box-shadow:6px 7px 0 var(--yellow)}
-.chibi-wall li:nth-child(3n) .tile{rotate:.4deg}
+.chibi-wall li.alt .tile{rotate:1.2deg;box-shadow:6px 7px 0 var(--yellow)}
+.chibi-wall li.third .tile{rotate:.4deg}
 .chibi-wall .tile:hover,.chibi-wall .tile:focus-visible{rotate:0deg;box-shadow:9px 11px 0 var(--text)}
 .reader{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
 .reader-page .tile{border:4px solid var(--text);border-radius:4px;box-shadow:8px 8px 0 var(--yellow);max-width:560px;margin-inline:auto}
@@ -506,7 +506,7 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
   .fc-bgm{grid-template-columns:64px minmax(0,1fr) auto}
 }
 @media(max-width:560px){
-  .chibi-wall{columns:2 140px}.chibi-wall .tile{border-width:4px}.manhwa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.folder-tabs button{padding:8px 16px;font-size:1rem}.folder-body{box-shadow:6px 6px 0 var(--turq)}.shop .btn{flex:1 1 100%}
+  .chibi-wall .tile{border-width:4px}.manhwa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.folder-tabs button{padding:8px 16px;font-size:1rem}.folder-body{box-shadow:6px 6px 0 var(--turq)}.shop .btn{flex:1 1 100%}
   .lb-prev,.lb-next{top:auto;bottom:10px;translate:none}.lb-count{bottom:24px}.lb-inner{padding-inline:8px;padding-bottom:72px}
   .commission .btn,.hero-right .btn{flex:1 1 100%}
   .social-wall a{gap:14px;padding-inline:2px}
