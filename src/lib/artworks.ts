@@ -17,17 +17,17 @@ export const still = (p: Piece) => `${p.src}-s.webp`;
 export const original = (p: Piece) => p.orig ?? `${p.src.replace('/assets/art/', '/assets/art-hq/')}.jpg`;
 
 export const chibi: Piece[] = [
-    { slug: 'chibi-peeking-blanket', title: 'Peeking blanket', src: '/assets/art/chibi/peeking-blanket', width: 720, height: 720, alt: 'Animated chibi artwork: a chibi peeking over a yellow blanket', animated: true, orig: '/assets/art-hq/chibi/peeking-blanket.gif' },
-    { slug: 'chibi-1', title: 'Chibi artwork 1', src: '/assets/art/chibi/HX7CKErbkAAaAn6-1', width: 900, height: 900, alt: 'Chibi artwork 1' },
-    { slug: 'chibi-2', title: 'Chibi artwork 2', src: '/assets/art/chibi/HXDHbBvaEAAim4e', width: 880, height: 900, alt: 'Chibi artwork 2' },
-    { slug: 'chibi-3', title: 'Chibi artwork 3', src: '/assets/art/chibi/HXDIMTpaUAAhb54', width: 900, height: 386, alt: 'Chibi artwork 3' },
-    { slug: 'chibi-4', title: 'Chibi artwork 4', src: '/assets/art/chibi/HXEHwS5acAE6QkL', width: 900, height: 570, alt: 'Chibi artwork 4' },
-    { slug: 'chibi-5', title: 'Chibi artwork 5', src: '/assets/art/chibi/HXKPO1jbAAAb55n', width: 900, height: 900, alt: 'Chibi artwork 5' },
-    { slug: 'chibi-6', title: 'Chibi artwork 6', src: '/assets/art/chibi/HXNBJ9GbAAAn0vR', width: 900, height: 900, alt: 'Chibi artwork 6' },
-    { slug: 'chibi-7', title: 'Chibi artwork 7', src: '/assets/art/chibi/HXOz8sIaUAAUDa3', width: 900, height: 900, alt: 'Chibi artwork 7' },
-    { slug: 'chibi-8', title: 'Chibi artwork 8', src: '/assets/art/chibi/HXavXTnbUAAC6-J', width: 900, height: 900, alt: 'Chibi artwork 8' },
-    { slug: 'chibi-9', title: 'Chibi artwork 9', src: '/assets/art/chibi/HXqUcj9bMAAfiU3-1', width: 900, height: 668, alt: 'Chibi artwork 9' },
-    { slug: 'chibi-10', title: 'Chibi artwork 10', src: '/assets/art/chibi/HYqRAc5bwAAt8Jj', width: 900, height: 900, alt: 'Chibi artwork 10' },
+    { slug: 'peeking-gehlee', title: 'Peeking Gehlee', src: '/assets/art/chibi/peeking-blanket', width: 720, height: 720, alt: 'Animated chibi artwork: a chibi peeking over a yellow blanket', animated: true, orig: '/assets/art-hq/chibi/peeking-blanket.gif' },
+    { slug: 'gehwyn', title: 'Gehwyn', src: '/assets/art/chibi/HX7CKErbkAAaAn6-1', width: 900, height: 900, alt: 'Chibi artwork 1' },
+    { slug: 'princess-pareh-chibi', title: 'Princess Pareh (chibi)', src: '/assets/art/chibi/HXDHbBvaEAAim4e', width: 880, height: 900, alt: 'Chibi artwork 2' },
+    { slug: 'jeolee-bioderm', title: 'Jeolee Bioderm', src: '/assets/art/chibi/HXDIMTpaUAAhb54', width: 900, height: 386, alt: 'Chibi artwork 3' },
+    { slug: 'jeolee-strawberry-marshmallow', title: 'Jeolee Strawberry Marshmallow', src: '/assets/art/chibi/HXEHwS5acAE6QkL', width: 900, height: 570, alt: 'Chibi artwork 4' },
+    { slug: 'danilee-aura', title: 'Danilee Aura', src: '/assets/art/chibi/HXKPO1jbAAAb55n', width: 900, height: 900, alt: 'Chibi artwork 5' },
+    { slug: 'gehlee-empanada', title: 'Gehlee Empanada', src: '/assets/art/chibi/HXNBJ9GbAAAn0vR', width: 900, height: 900, alt: 'Chibi artwork 6' },
+    { slug: 'jeolee-chibi', title: 'Jeolee Chibi', src: '/assets/art/chibi/HXOz8sIaUAAUDa3', width: 900, height: 900, alt: 'Chibi artwork 7' },
+    { slug: 'gehlee-blue-elegant', title: 'Gehlee Blue Elegant', src: '/assets/art/chibi/HXavXTnbUAAC6-J', width: 900, height: 900, alt: 'Chibi artwork 8' },
+    { slug: 'bbq-with-wyn', title: 'BBQ with Wyn', src: '/assets/art/chibi/HXqUcj9bMAAfiU3-1', width: 900, height: 668, alt: 'Chibi artwork 9' },
+    { slug: 'pamilya-marquez', title: 'Pamilya Marquez', src: '/assets/art/chibi/HYqRAc5bwAAt8Jj', width: 900, height: 900, alt: 'Chibi artwork 10' },
 ];
 
 export const comics = [
@@ -35,27 +35,27 @@ export const comics = [
     id: 'bandana-scene',
     title: 'Bandana scene',
     pages: [
-    { slug: 'bandana-scene-1', title: 'Bandana scene, page 1', src: '/assets/art/comics/bandana-scene/HXUbNh7asAA95Cb', width: 675, height: 900, alt: 'Bandana scene, page 1' },
-    { slug: 'bandana-scene-2', title: 'Bandana scene, page 2', src: '/assets/art/comics/bandana-scene/HXUbPp2bUAAr5-y', width: 675, height: 900, alt: 'Bandana scene, page 2' },
-    { slug: 'bandana-scene-3', title: 'Bandana scene, page 3', src: '/assets/art/comics/bandana-scene/HXUbRSea4AAfSLm', width: 675, height: 900, alt: 'Bandana scene, page 3' },
-    { slug: 'bandana-scene-4', title: 'Bandana scene, page 4', src: '/assets/art/comics/bandana-scene/HXUbT3LagAAIumS', width: 675, height: 900, alt: 'Bandana scene, page 4' },
+    { slug: 'bandana-scene-pg-1', title: 'Bandana Scene PG 1', src: '/assets/art/comics/bandana-scene/HXUbNh7asAA95Cb', width: 675, height: 900, alt: 'Bandana scene, page 1' },
+    { slug: 'bandana-scene-pg-2', title: 'Bandana Scene PG 2', src: '/assets/art/comics/bandana-scene/HXUbPp2bUAAr5-y', width: 675, height: 900, alt: 'Bandana scene, page 2' },
+    { slug: 'bandana-scene-pg-illustration', title: 'Bandana Scene PG Illustration', src: '/assets/art/comics/bandana-scene/HXUbRSea4AAfSLm', width: 675, height: 900, alt: 'Bandana scene, page 3' },
+    { slug: 'bandana-scene-pg-extra', title: 'Bandana Scene PG Extra', src: '/assets/art/comics/bandana-scene/HXUbT3LagAAIumS', width: 675, height: 900, alt: 'Bandana scene, page 4' },
   ],
   },
 ];
 
 export const manhwa = [
   { id: 'gehjemon', label: 'Gehjemon', pieces: [
-    { slug: 'gehjemon-1', title: 'Gehjemon 1', src: '/assets/art/manhwa/gehjemon/HYcEX2CaQAEaZUG', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 1' },
-    { slug: 'gehjemon-2', title: 'Gehjemon 2', src: '/assets/art/manhwa/gehjemon/HYcEYwlbMAATIv5', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 2' },
-    { slug: 'gehjemon-3', title: 'Gehjemon 3', src: '/assets/art/manhwa/gehjemon/HYcEZiba0AAZkqx', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 3' },
-    { slug: 'gehjemon-4', title: 'Gehjemon 4', src: '/assets/art/manhwa/gehjemon/HYcEaUpbQAAELtz', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 4' },
-    { slug: 'gehjemon-5', title: 'Gehjemon 5', src: '/assets/art/manhwa/gehjemon/HYcEbD1aYAAhZSB', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 5' },
+    { slug: 'gehjemon', title: 'Gehjemon', src: '/assets/art/manhwa/gehjemon/HYcEX2CaQAEaZUG', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 1' },
+    { slug: 'gehjemon-gehlee', title: 'Gehjemon Gehlee', src: '/assets/art/manhwa/gehjemon/HYcEYwlbMAATIv5', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 2' },
+    { slug: 'gehjemon-jeo', title: 'Gehjemon Jeo', src: '/assets/art/manhwa/gehjemon/HYcEZiba0AAZkqx', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 3' },
+    { slug: 'gehjemon-nathan', title: 'Gehjemon Nathan', src: '/assets/art/manhwa/gehjemon/HYcEaUpbQAAELtz', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 4' },
+    { slug: 'gehjemon-primo', title: 'Gehjemon Primo', src: '/assets/art/manhwa/gehjemon/HYcEbD1aYAAhZSB', width: 636, height: 900, alt: 'Manhwa-style illustration, Gehjemon 5' },
   ] },
   { id: 'gehlee', label: 'Gehlee', pieces: [
-    { slug: 'gehlee-manhwa', title: 'Gehlee, manhwa style', src: '/assets/art/manhwa/gehlee/HXaetyCaUAA3TXd', width: 900, height: 506, alt: 'Manhwa-style illustration, Gehlee' },
+    { slug: 'princess-pareh', title: 'Princess Pareh', src: '/assets/art/manhwa/gehlee/HXaetyCaUAA3TXd', width: 900, height: 506, alt: 'Manhwa-style illustration, Gehlee' },
   ] },
   { id: 'jeolee', label: 'Jeolee', pieces: [
-    { slug: 'jeolee-manhwa', title: 'Jeolee, manhwa style', src: '/assets/art/manhwa/jeolee/HYH-OjYa4AEf68w', width: 900, height: 529, alt: 'Manhwa-style illustration, Jeolee' },
+    { slug: 'jeolee-jeo-staring', title: 'Jeolee Jeo Staring', src: '/assets/art/manhwa/jeolee/HYH-OjYa4AEf68w', width: 900, height: 529, alt: 'Manhwa-style illustration, Jeolee' },
   ] },
 ];
 
