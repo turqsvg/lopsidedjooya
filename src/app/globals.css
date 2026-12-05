@@ -649,3 +649,18 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 }
 @media(max-width:480px){.fc-stream-btns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fc-stream-art,.fc-stream-btn{transition:none}}
+
+/* ---------- Lopsided touch for the newest additions (the "level" switch straightens them like everything else) ---------- */
+.fc-stream{rotate:-1deg}
+.fc-stream-body>small{rotate:-3deg}
+.fc-stream-body h3{rotate:-2deg;transform-origin:left center}
+.fc-stream-btn,.fc-stream-here,.music-modebtn{transition:translate .15s,box-shadow .15s,filter .15s,rotate .3s cubic-bezier(.3,1.8,.5,1),background .15s,border-color .15s,color .15s}
+.fc-stream-btn.spotify{rotate:-2.5deg}
+.fc-stream-btn.youtube{rotate:2deg}
+.fc-stream-here{rotate:1.2deg}
+.fc-stream-btn:hover,.fc-stream-here:hover{rotate:0deg}
+.music-modebtn:nth-child(1){rotate:-2deg}
+.music-modebtn:nth-child(2){rotate:1.5deg}
+.music-modebtn:nth-child(3){rotate:-1deg}
+.music-modebtn:hover,.music-modebtn[aria-pressed=true]{rotate:0deg}
+[data-level] :is(.fc-stream,.fc-stream-art,.fc-stream-body>small,.fc-stream-body h3,.fc-stream-btn,.fc-stream-here,.music-modebtn){rotate:0deg}
