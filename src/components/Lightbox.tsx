@@ -35,7 +35,7 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
         <div className="lb-inner" onClick={shut}>
           <ArtImg key={cur.src} p={cur} kind="full" />
           <div className="lb-actions">
-            <a className="lb-dl" href={original(cur)} download={`lopsidedjooya-art-${original(cur).split('/').pop()}`} title="Download the original, full-resolution file">
+            <a className="lb-dl" href={original(cur)} download={`${cur.slug}.${original(cur).split('.').pop()}`} title="Download the original, full-resolution file">
               <FiDownload aria-hidden /> <span className="lb-dl-label">Download {original(cur).split('.').pop()?.toUpperCase()}</span><span className="sr-only"> original, full quality: {cur.alt}</span>
             </a>
             <ShareActions path={artPath(cur)} title={`${cur.title} | lopsidedjooya`} variant="lightbox" />
