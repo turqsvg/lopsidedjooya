@@ -1,8 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef } from 'react';
-import { FiX, FiChevronLeft, FiChevronRight, FiDownload } from 'react-icons/fi';
-import { original, type Piece } from '@/lib/artworks';
+import Link from 'next/link';
+import { FiX, FiChevronLeft, FiChevronRight, FiDownload, FiExternalLink } from 'react-icons/fi';
+import { artPath, original, type Piece } from '@/lib/artworks';
 import { ArtImg } from './ArtImg';
+import { ShareActions } from './ShareActions';
 
 /** Full-size viewer. `index` is the open item (null = closed). Focus returns to the opener on close. */
 export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: number | null; onIndex: (i: number | null) => void }) {
@@ -32,9 +34,15 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
       {cur && (
         <div className="lb-inner" onClick={shut}>
           <ArtImg key={cur.src} p={cur} kind="full" />
-          <a className="lb-dl" href={original(cur)} download={`lopsidedjooya-art-${original(cur).split('/').pop()}`} title="Download the original, full-resolution file">
-            <FiDownload aria-hidden /> Download {original(cur).split('.').pop()?.toUpperCase()}<span className="sr-only"> original, full quality: {cur.alt}</span>
-          </a>
+          <div className="lb-actions">
+            <a className="lb-dl" href={original(cur)} download={`lopsidedjooya-art-${original(cur).split('/').pop()}`} title="Download the original, full-resolution file">
+              <FiDownload aria-hidden /> <span className="lb-dl-label">Download {original(cur).split('.').pop()?.toUpperCase()}</span><span className="sr-only"> original, full quality: {cur.alt}</span>
+            </a>
+            <ShareActions path={artPath(cur)} title={`${cur.title} | lopsidedjooya`} variant="lightbox" />
+            <Link className="lb-dl" href={artPath(cur)} title="Open this artwork on its own page">
+              <FiExternalLink aria-hidden /> <span className="share-label">Open page</span><span className="sr-only">: {cur.title}</span>
+            </Link>
+          </div>
           <button className="icon-btn lb-close" onClick={() => onIndex(null)} aria-label="Close"><FiX aria-hidden /></button>
           {n > 1 && (
             <>

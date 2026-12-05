@@ -10,12 +10,17 @@ import { Socials } from '@/components/Socials';
 import { Avatar } from '@/components/Avatar';
 import { Sticker } from '@/components/Sticker';
 import { MusicPlayer } from '@/components/MusicPlayer';
+import { ImageGuard } from '@/components/ImageGuard';
 
-const title = `${site.alias}: ${site.name}, developer`;
+// Link preview (Discord, X, Facebook, iMessage, Slack...): ONE image and ONE title, nothing else.
+// There is deliberately no description tag and no src/app/opengraph-image.* or twitter-image.* file:
+// Next.js would add a second og:image next to the one below.
+// To change the preview image, replace public/og/lopsidedjooya.png (1200x630) and bump OG_VERSION so platforms refetch it.
+const OG_VERSION = 2;
+const ogImage = { url: `/og/lopsidedjooya.png?v=${OG_VERSION}`, width: 1200, height: 630, alt: site.alias, type: 'image/png' };
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: title, template: `%s | ${site.alias}` },
-  description: site.description,
+  title: { default: site.alias, template: `%s | ${site.alias}` },
   keywords: [...site.keywords],
   applicationName: site.alias,
   authors: [{ name: site.name, url: siteUrl }],
@@ -27,8 +32,8 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
   icons: { icon: '/icon.png', apple: '/icon.png' },
-  openGraph: { type: 'website', url: siteUrl, siteName: site.alias, locale: 'en_US', title, description: site.description },
-  twitter: { card: 'summary_large_image', creator: '@lopsidedjooya', title, description: site.description },
+  openGraph: { type: 'website', url: siteUrl, locale: 'en_US', title: site.alias, images: [ogImage] },
+  twitter: { card: 'summary_large_image', creator: '@lopsidedjooya', title: site.alias, images: [ogImage.url] },
   // Paste the code from Google Search Console into NEXT_PUBLIC_GOOGLE_VERIFICATION (optional).
   verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } : undefined,
 };
@@ -72,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       </head>
       <body>
+        <ImageGuard />
         <PersonalizeProvider>
         <a className="skip" href="#main">Skip to content</a>
         <Nav mark={<Avatar className="brand-mark" decorative />} />

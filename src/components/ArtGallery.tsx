@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { chibi, comics, manhwa, thumb, full, type Piece } from '@/lib/artworks';
 import { Lightbox } from './Lightbox';
@@ -43,7 +43,7 @@ function Comics() {
     <div className="reader" onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
       <div className="reader-page">
         <button className="tile" onClick={() => setOpen(page)} aria-label={`Open ${cur.alt} full size`}>
-          <img key={cur.src} src={full(cur)} width={cur.width} height={cur.height} alt={cur.alt} decoding="async" />
+          <img data-downloadable="" key={cur.src} src={full(cur)} width={cur.width} height={cur.height} alt={cur.alt} decoding="async" />
         </button>
       </div>
       <div className="reader-side">
@@ -53,7 +53,7 @@ function Comics() {
           {series.pages.map((p, i) => (
             <li key={p.src}>
               <button aria-current={i === page ? 'page' : undefined} aria-label={`Page ${i + 1}`} onClick={() => setPage(i)}>
-                <img src={thumb(p)} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />
+                <img data-downloadable="" src={thumb(p)} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />
                 <span>{i + 1}</span>
               </button>
             </li>
@@ -94,6 +94,11 @@ function Manhwa() {
 
 export function ArtGallery() {
   const [tab, setTab] = useState<Tab>('chibi');
+  // Coming back from an artwork page (or pressing Back) returns to the category the visitor was in.
+  useEffect(() => {
+    try { const t = sessionStorage.getItem('art-tab'); if (tabs.some((x) => x.id === t)) setTab(t as Tab); } catch {}
+  }, []);
+  const pick = (t: Tab) => { setTab(t); try { sessionStorage.setItem('art-tab', t); } catch {} };
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const onKey = (e: React.KeyboardEvent) => {
     const i = tabs.findIndex((t) => t.id === tab);
@@ -101,14 +106,14 @@ export function ArtGallery() {
     if (next < 0) return;
     e.preventDefault();
     const t = tabs[(next + tabs.length) % tabs.length];
-    setTab(t.id);
+    pick(t.id);
     refs.current[t.id]?.focus();
   };
   return (
     <div className="folder">
       <div className="folder-tabs" role="tablist" aria-label="Artwork categories" onKeyDown={onKey}>
         {tabs.map((t) => (
-          <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} role="tab" id={`art-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="art-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
+          <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} role="tab" id={`art-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="art-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => pick(t.id)}>
             {t.label}<small>{t.count}</small>
           </button>
         ))}

@@ -731,3 +731,45 @@ body{--m-bg:color-mix(in srgb,var(--pk-bg) var(--zp),var(--bg));--m-scrim:color-
 @media(max-width:560px){.lb-dl{top:12px;left:10px;padding:8px 14px;font-size:.9rem}}
 
 .art-anim{background:#fffafc}
+
+
+/* ---------- image protection: everything except artwork ---------- */
+/* Artwork carries data-downloadable (ArtImg and the artwork pages) and is never matched here. See ImageGuard.tsx and proxy.ts. */
+img:not([data-downloadable]),picture:not(:has([data-downloadable])){-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{img:not([data-downloadable]){display:none!important}}
+
+/* ---------- artwork: share / copy actions ---------- */
+.lb-actions{position:absolute;top:14px;left:14px;right:72px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lb-actions .lb-dl{position:static;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:relative}
+.share-actions.share-lightbox{display:contents}
+.share-menu{position:absolute;z-index:5;top:calc(100% + 10px);left:0;display:grid;gap:2px;min-width:210px;margin:0;padding:8px;list-style:none;border:2px solid var(--text);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:5px 5px 0 var(--turq)}
+.share-lightbox .share-menu{top:calc(100% + 8px);left:0;background:var(--black);color:var(--white);border-color:var(--white)}
+.share-menu a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border-radius:9px;color:inherit;font-weight:700;text-decoration:none}
+.share-menu a:hover,.share-menu a:focus-visible{background:var(--turq);color:var(--black)}
+.share-menu svg{font-size:1.1rem;flex:none}
+.share-manual{position:absolute;z-index:5;top:calc(100% + 10px);left:0;display:grid;gap:6px;width:min(340px,calc(100vw - 32px));padding:12px 14px;border:2px solid var(--text);border-radius:14px;background:var(--surface);color:var(--text);font-weight:700;font-size:.9rem;box-shadow:5px 5px 0 var(--yellow)}
+.share-lightbox .share-manual{background:var(--black);color:var(--white);border-color:var(--white)}
+.share-manual input{width:100%;min-height:44px;padding:8px 10px;border:2px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:16px}
+.copy-btn[data-copied]{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
+button.lb-dl[data-copied]{background:var(--yellow);color:var(--black)}
+@media(max-width:560px){
+  .lb-actions{gap:6px;right:64px}
+  .lb-actions .share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .lb-actions .lb-dl:not(:first-child){width:44px;padding:0;justify-content:center}
+  .lb-actions .share-actions .lb-dl{width:44px;padding:0;justify-content:center}
+  .lb-inner{padding-top:104px}
+}
+
+/* ---------- artwork: its own page (/art/<slug>) ---------- */
+.artpage{display:grid;justify-items:start;gap:18px;padding-top:clamp(96px,12vw,150px)}
+.artpage-back a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--text)}
+.artpage-title{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;font-stretch:115%;letter-spacing:-.03em;line-height:1.02;rotate:-1.5deg;transform-origin:left}
+.artpage-meta{color:var(--muted);font-weight:700;margin-top:-6px}
+.artpage-fig{margin:6px 0 0;max-width:100%;border:4px solid var(--text);border-radius:6px;background:var(--surface);box-shadow:10px 10px 0 var(--turq);overflow:hidden}
+.artpage-fig img{display:block;width:auto;height:auto;max-width:100%;max-height:min(78vh,900px);object-fit:contain}
+.artpage-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;position:relative}
+.artpage-pager{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;width:100%;max-width:720px;margin-top:10px;padding-top:18px;border-top:2px solid var(--text)}
+.artpage-pager a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--text)}
+.artpage-pager a:hover,.artpage-back a:hover{color:var(--accent)}
+[data-level] .artpage-title{rotate:0deg}
