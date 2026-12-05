@@ -34,17 +34,14 @@ function BgmCard() {
   const isDefault = track.id === BGM_ID;
   return (
     <section className="fc-bgm" data-playing={playing ? '' : undefined} data-long={track.title.length > 18 ? '' : undefined} aria-label="Background music">
-      <a className="fc-bgm-art" href={`https://www.youtube.com/watch?v=${track.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>
-        <Thumb key={track.id} id={track.id} />
-        <span>{isDefault ? 'MV' : 'YT'} <FiArrowUpRight aria-hidden /></span>
-      </a>
+      <span className="fc-bgm-bg" aria-hidden><img key={track.id} src={`https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" /></span>
       <div className="fc-bgm-body">
         <small>{playing ? 'now playing' : isDefault ? 'gehlee · closer' : 'selected song'}</small>
         <b>{track.title}</b>
         <span>{track.artist}</span>
+        <a className="fc-bgm-yt" href={`https://www.youtube.com/watch?v=${track.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>{isDefault ? 'Watch the MV' : 'Stream on YouTube'} <FiArrowUpRight aria-hidden /></a>
         <span className="eq" aria-hidden><i /><i /><i /><i /><i /></span>
-      </div>
-      <button className="fc-bgm-btn" onClick={() => window.dispatchEvent(new Event('bgm:toggle'))} disabled={err} aria-pressed={playing} aria-label={playing ? 'Pause music' : 'Play music'}>
+      </div>      <button className="fc-bgm-btn" onClick={() => window.dispatchEvent(new Event('bgm:toggle'))} disabled={err} aria-pressed={playing} aria-label={playing ? 'Pause music' : 'Play music'}>
         {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
       </button>
       <button className="fc-bgm-pick" onClick={() => window.dispatchEvent(new CustomEvent('bgm:select', { detail: { id: BGM_ID } }))} disabled={err} aria-pressed={isDefault && playing} aria-label={isDefault ? (playing ? 'Closer by GEHLEE is playing' : 'Play Closer by GEHLEE') : 'Switch to Closer by GEHLEE'}>
