@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import { chibi, comics, manhwa, thumb, full, type Piece } from '@/lib/artworks';
+import { chibi, comics, manhwa, thumb, full, findEntry, type Piece } from '@/lib/artworks';
 import { Lightbox } from './Lightbox';
 import { ArtImg } from './ArtImg';
 
@@ -20,8 +20,16 @@ function Tile({ p, onOpen, className = '' }: { p: Piece; onOpen: () => void; cla
   );
 }
 
-function Chibi() {
+type Deep = { initial: string | null; onUsed: () => void };
+
+function Chibi({ initial, onUsed }: Deep) {
   const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    if (!initial) return;
+    const i = chibi.findIndex((p) => p.slug === initial);
+    if (i >= 0) setOpen(i);
+    onUsed();
+  }, [initial, onUsed]);
   return (
     <>
       <ul className="chibi-wall">
@@ -32,10 +40,16 @@ function Chibi() {
   );
 }
 
-function Comics() {
+function Comics({ initial, onUsed }: Deep) {
   const [s, setS] = useState(0);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    if (!initial) return;
+    const i = comics[0].pages.findIndex((p) => p.slug === initial);
+    if (i >= 0) { setPage(i); setOpen(i); }
+    onUsed();
+  }, [initial, onUsed]);
   const series = comics[s];
   const go = (d: number) => setPage((p) => Math.min(series.pages.length - 1, Math.max(0, p + d)));
   const cur = series.pages[page];
@@ -71,9 +85,15 @@ function Comics() {
   );
 }
 
-function Manhwa() {
+function Manhwa({ initial, onUsed }: Deep) {
   const [group, setGroup] = useState<string>('all');
   const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    if (!initial) return;
+    const i = manhwa.flatMap((g) => g.pieces).findIndex((p) => p.slug === initial);
+    if (i >= 0) setOpen(i);
+    onUsed();
+  }, [initial, onUsed]);
   const shown = manhwa.filter((g) => group === 'all' || g.id === group).flatMap((g) => g.pieces);
   return (
     <>
@@ -94,8 +114,19 @@ function Manhwa() {
 
 export function ArtGallery() {
   const [tab, setTab] = useState<Tab>('chibi');
-  // Coming back from an artwork page (or pressing Back) returns to the category the visitor was in.
+  const [initial, setInitial] = useState<string | null>(null);
+  const used = useCallback(() => setInitial(null), []);
+  // A link like /#bbq-with-winwyn opens that artwork. Otherwise, coming back from an artwork page (or pressing Back) returns to the category the visitor was in.
   useEffect(() => {
+    let slug = '';
+    try { slug = decodeURIComponent(window.location.hash.slice(1)); } catch {}
+    const e = slug ? findEntry(slug) : undefined;
+    if (e) {
+      setTab(e.category === 'Chibi' ? 'chibi' : e.category === 'Comics' ? 'comics' : 'manhwa');
+      setInitial(slug);
+      requestAnimationFrame(() => document.getElementById('art')?.scrollIntoView());
+      return;
+    }
     try { const t = sessionStorage.getItem('art-tab'); if (tabs.some((x) => x.id === t)) setTab(t as Tab); } catch {}
   }, []);
   const pick = (t: Tab) => { setTab(t); try { sessionStorage.setItem('art-tab', t); } catch {} };
@@ -119,9 +150,9 @@ export function ArtGallery() {
         ))}
       </div>
       <div className="folder-body" id="art-panel" role="tabpanel" aria-labelledby={`art-tab-${tab}`} tabIndex={0}>
-        {tab === 'chibi' && <Chibi />}
-        {tab === 'comics' && <Comics />}
-        {tab === 'manhwa' && <Manhwa />}
+        {tab === 'chibi' && <Chibi initial={initial} onUsed={used} />}
+        {tab === 'comics' && <Comics initial={initial} onUsed={used} />}
+        {tab === 'manhwa' && <Manhwa initial={initial} onUsed={used} />}
       </div>
     </div>
   );

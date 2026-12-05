@@ -27,6 +27,21 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
     return () => window.removeEventListener('keydown', key);
   }, [index, step]);
 
+  // The address bar shows the open artwork's name (e.g. /#bbq-with-winwyn) and goes back to what it was when the viewer closes.
+  const wasOpen = useRef(false);
+  const baseHash = useRef('');
+  useEffect(() => {
+    try {
+      if (index !== null) {
+        if (!wasOpen.current) { wasOpen.current = true; baseHash.current = window.location.hash; }
+        window.history.replaceState(window.history.state, '', `#${items[index].slug}`);
+      } else if (wasOpen.current) {
+        wasOpen.current = false;
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${baseHash.current}`);
+      }
+    } catch { /* address bar stays as it is */ }
+  }, [index, items]);
+
   const cur = index !== null ? items[index] : null;
   const shut = (e: React.MouseEvent) => { if (e.target === e.currentTarget) onIndex(null); };
   return (
@@ -35,7 +50,7 @@ export function Lightbox({ items, index, onIndex }: { items: Piece[]; index: num
         <div className="lb-inner" onClick={shut}>
           <ArtImg key={cur.src} p={cur} kind="full" />
           <div className="lb-actions">
-            <a className="lb-dl" href={original(cur)} download={`lopsidedjooya-art-${original(cur).split('/').pop()}`} title="Download the original, full-resolution file">
+            <a className="lb-dl" href={original(cur)} download={`${cur.slug}.${original(cur).split('.').pop()}`} title="Download the original, full-resolution file">
               <FiDownload aria-hidden /> <span className="lb-dl-label">Download {original(cur).split('.').pop()?.toUpperCase()}</span><span className="sr-only"> original, full quality: {cur.alt}</span>
             </a>
             <ShareActions path={artPath(cur)} title={`${cur.title} | lopsidedjooya`} variant="lightbox" />
