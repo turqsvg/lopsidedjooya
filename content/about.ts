@@ -22,7 +22,13 @@ export const fanChapters = [
   },
   {
     id: 'why', label: 'Why her', title: 'A soft spot, always',
-    body: ['I’ve always had a soft spot for Gehlee. She has such a naturally kind, angelic aura, and there’s something about her presence that makes her really easy to adore.', 'Supporting her feels warm and rewarding.'],
+    body: [
+      'I’ve always had a soft spot for Gehlee. She has such a naturally kind, angelic aura, and there’s something about her presence that makes her really easy to adore.',
+      'But it goes beyond her talent or how she looks. There’s something about the way she carries herself that makes me want to be a better person too. She seems to give the people around her a good feeling, and I feel that even as a fan.',
+      'I also admire how she expresses herself. She presents herself in a way that feels honest and intentional, like she knows who she is and how she wants people to see her, and she isn’t afraid to let her personality show.',
+      'And she’s still so young, which makes it even more admirable to me. She seems to have a clear sense of herself, a positive outlook, and a kind of determination I find really inspiring at her age.',
+      'That’s why supporting her feels so warm and rewarding. It isn’t only about the performances. It’s about the kind of person she seems to be, and how that makes me feel.',
+    ],
   },
 ] as const;
 

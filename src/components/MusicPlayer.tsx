@@ -413,23 +413,26 @@ export function MusicPlayer() {
       >
         <span ref={host} className="music-host" aria-hidden />
         <div className="music-card" id="music-card" inert={!open}>
-          <div className="music-now">
-            <a className="music-thumb" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
-              {seen && <img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
-            </a>
-            <p className="music-msg">
-              <b>{track.title}</b>
-              <span>{track.artist}</span>
-              <a className="music-yt" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" aria-label={`Watch and stream ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>Stream on YouTube <FiArrowUpRight aria-hidden /></a>
-            </p>
-          </div>
-          <div className="music-ctl transport">
-            <button className="icon-btn" onClick={() => step(-1)} aria-label="Previous song" title="Previous song"><FiSkipBack aria-hidden /></button>
-            <button className="icon-btn play" onClick={toggle} aria-label={label} disabled={status === 'error' || status === 'loading'} title={label}>
-              {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
-            </button>
-            <button className="icon-btn" onClick={() => step(1)} aria-label="Next song" title="Next song"><FiSkipForward aria-hidden /></button>
-            <button className="icon-btn shuf" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle} title={shuffle ? 'Shuffle is on: random order' : 'Shuffle is off: A to Z order'}><FiShuffle aria-hidden /></button>
+          <div className="music-hero">
+            {seen && <span className="music-hero-art" aria-hidden><img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" /></span>}
+            <div className="music-now">
+              <a className="music-thumb" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
+                {seen && <img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
+              </a>
+              <p className="music-msg">
+                <b>{track.title}</b>
+                <span>{track.artist}</span>
+                <a className="music-yt" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" aria-label={`Watch and stream ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>Stream on YouTube <FiArrowUpRight aria-hidden /></a>
+              </p>
+            </div>
+            <div className="music-ctl transport">
+              <button className="icon-btn" onClick={() => step(-1)} aria-label="Previous song" title="Previous song"><FiSkipBack aria-hidden /></button>
+              <button className="icon-btn play" onClick={toggle} aria-label={label} disabled={status === 'error' || status === 'loading'} title={label}>
+                {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
+              </button>
+              <button className="icon-btn" onClick={() => step(1)} aria-label="Next song" title="Next song"><FiSkipForward aria-hidden /></button>
+              <button className="icon-btn shuf" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle} title={shuffle ? 'Shuffle is on: random order' : 'Shuffle is off: A to Z order'}><FiShuffle aria-hidden /></button>
+            </div>
           </div>
           <div className="music-modes" role="group" aria-label="Playback mode">
             {modes.map((m) => (
