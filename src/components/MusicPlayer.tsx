@@ -1,14 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FiPlay, FiPause, FiVolume2, FiVolumeX, FiMusic, FiArrowUpRight, FiType } from 'react-icons/fi';
-import { lyrics, lyricsOffset } from '@content/lyrics';
+import { FiPlay, FiPause, FiVolume2, FiVolumeX, FiMusic, FiArrowUpRight, FiType, FiSkipBack, FiSkipForward, FiShuffle, FiList, FiChevronDown } from 'react-icons/fi';
+import { tracks, trackById, defaultTrackId } from '@content/music';
 
-/** The YouTube video used as background music (the part after v= in the link). */
-const VIDEO_ID = 'IdZEv52a1ig';
-const WATCH_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
-/** Optional: type the song title here to show it in the card. */
-const SONG_TITLE = 'Closer';
-const SONG_ARTIST = 'GEHLEE';
+/** The songs (and which one opens first) live in content/music.ts. */
+const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+const shuffled = <T,>(a: T[]): T[] => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 /** Try to start the music as soon as the site opens. Browsers often block sound until the first click or tap, so it then starts on that first interaction. */
 const AUTOPLAY = true;
 
@@ -45,11 +42,23 @@ export function MusicPlayer() {
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false); // closed on purpose: stay closed until the pointer leaves and comes back
   const [seen, setSeen] = useState(false);
+  const [trackId, setTrackId] = useState(defaultTrackId);
+  const [shuffle, setShuffle] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [bad, setBad] = useState<string[]>([]); // songs YouTube would not play here (embedding off, removed...)
+  const [trackErr, setTrackErr] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLSpanElement>(null);
   const player = useRef<any>(null);
   const statusRef = useRef<Status>('idle');
   const prefs = useRef<Prefs>({ volume: 50, muted: false, wants: true, lyrics: true });
+  const trackRef = useRef(defaultTrackId);       // the song that should be playing right now
+  const shuffleRef = useRef(false);
+  const queue = useRef<{ order: string[]; pos: number }>({ order: [], pos: 0 }); // shuffle order: current song first, then the rest
+  const badRef = useRef(new Set<string>());
+  const readyRef = useRef(false);
+  const loadedRef = useRef(defaultTrackId);       // the song the player was created with
+  const timers = useRef<{ load: number; err: number }>({ load: 0, err: 0 });
 
   const setStat = (s: Status) => { statusRef.current = s; setStatus(s); };
   const persist = (patch: Partial<Prefs>) => {
@@ -65,23 +74,27 @@ export function MusicPlayer() {
       if (player.current || !host.current) return;
       const mount = document.createElement('div');
       host.current.appendChild(mount);
+      loadedRef.current = trackRef.current;
       player.current = new window.YT.Player(mount, {
-        width: '1', height: '1', videoId: VIDEO_ID, host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, loop: 1, playlist: VIDEO_ID, playsinline: 1, rel: 0, origin: window.location.origin },
+        width: '1', height: '1', videoId: trackRef.current, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, origin: window.location.origin },
         events: {
           onReady: (e: any) => {
+            readyRef.current = true;
             e.target.setVolume(prefs.current.volume);
             if (prefs.current.muted) e.target.mute();
+            // A song was picked while the player was still starting up: switch to it now.
+            if (trackRef.current !== loadedRef.current) { setStat('loading'); e.target.loadVideoById(trackRef.current); return; }
             if (prefs.current.wants) e.target.playVideo(); else setStat('paused');
           },
           onAutoplayBlocked: () => setStat('paused'),
           onStateChange: (e: any) => {
             const s = e.data;
-            if (s === 1) setStat('playing');
-            else if (s === 2) setStat('paused');
-            else if (s === 0) { e.target.seekTo(0); e.target.playVideo(); }
+            if (s === 1) { window.clearTimeout(timers.current.load); setStat('playing'); }
+            else if (s === 2 || s === 5) setStat('paused');
+            else if (s === 0) onEndedRef.current();
           },
-          onError: () => setStat('error'),
+          onError: () => onTrackErrorRef.current(),
         },
       });
     } catch { setStat('error'); }
@@ -110,7 +123,8 @@ export function MusicPlayer() {
     return () => {
       evs.forEach((n) => window.removeEventListener(n, resume));
       try { player.current?.destroy(); } catch {}
-      player.current = null;
+      player.current = null; readyRef.current = false;
+      window.clearTimeout(timers.current.load); window.clearTimeout(timers.current.err);
     };
   }, [start]);
 
@@ -120,12 +134,22 @@ export function MusicPlayer() {
     window.dispatchEvent(new CustomEvent('bgm:state', { detail: { status } }));
   }, [status]);
   useEffect(() => {
-    const ask = () => window.dispatchEvent(new CustomEvent('bgm:state', { detail: { status: statusRef.current } }));
+    const t = trackById(trackId);
+    window.dispatchEvent(new CustomEvent('bgm:track', { detail: { id: t.id, title: t.title, artist: t.artist } }));
+  }, [trackId]);
+  useEffect(() => {
+    const ask = () => {
+      window.dispatchEvent(new CustomEvent('bgm:state', { detail: { status: statusRef.current } }));
+      const t = trackById(trackRef.current);
+      window.dispatchEvent(new CustomEvent('bgm:track', { detail: { id: t.id, title: t.title, artist: t.artist } }));
+    };
     const flip = () => toggleRef.current();
+    const choose = (e: Event) => { const id = (e as CustomEvent<{ id?: string }>).detail?.id; if (id) selectRef.current(id); };
     window.addEventListener('bgm:request', ask);
     window.addEventListener('bgm:toggle', flip);
+    window.addEventListener('bgm:select', choose);
     ask();
-    return () => { window.removeEventListener('bgm:request', ask); window.removeEventListener('bgm:toggle', flip); };
+    return () => { window.removeEventListener('bgm:request', ask); window.removeEventListener('bgm:toggle', flip); window.removeEventListener('bgm:select', choose); };
   }, []);
 
   // The player and the lyrics blend into the Gehlee section's pink as that section's edge passes them.
@@ -154,26 +178,116 @@ export function MusicPlayer() {
     };
   }, []);
 
-  // Follow the song to show the current lyric line.
+  // Follow the song to show the current lyric line. Lyrics belong to one song (content/music.ts); the line is cleared the
+  // moment the song changes, and the clock is only trusted once the player has really switched to the new video.
+  useEffect(() => { setLine(-1); }, [trackId]);
   useEffect(() => {
-    if (status !== 'playing' || !lyrics.length || !showLyrics) return;
+    const cur = trackById(trackId);
+    const ly = cur.lyrics ?? [];
+    const offset = cur.lyricsOffset ?? 0;
+    if (status !== 'playing' || !ly.length || !showLyrics) return;
     const tick = () => {
-      const t = (player.current?.getCurrentTime?.() ?? 0) - lyricsOffset;
+      const p = player.current;
+      if (p?.getVideoData?.()?.video_id !== trackId) { setLine((prev) => (prev === -1 ? prev : -1)); return; }
+      const t = (p?.getCurrentTime?.() ?? 0) - offset;
       let k = -1;
-      for (let i = 0; i < lyrics.length; i++) { if (lyrics[i].t <= t) k = i; else break; }
+      for (let i = 0; i < ly.length; i++) { if (ly[i].t <= t) k = i; else break; }
       // Let a line fade away during long instrumental gaps instead of hanging on screen.
-      if (k >= 0 && t - lyrics[k].t > 9 && (k + 1 >= lyrics.length || lyrics[k + 1].t - lyrics[k].t > 12)) k = -1;
+      if (k >= 0 && t - ly[k].t > 9 && (k + 1 >= ly.length || ly[k + 1].t - ly[k].t > 12)) k = -1;
       setLine((prev) => (prev === k ? prev : k));
     };
     tick();
     const id = window.setInterval(tick, 120);
     return () => window.clearInterval(id);
-  }, [status, showLyrics]);
+  }, [status, showLyrics, trackId]);
+
+  // ---- playlist: pick a song, next / previous, shuffle ----
+  const playableIds = () => tracks.filter((t) => !badRef.current.has(t.id)).map((t) => t.id);
+  const rebuildQueue = (first: string) => { queue.current = { order: [first, ...shuffled(playableIds().filter((id) => id !== first))], pos: 0 }; };
+
+  /** Switch the player to a song (every way of changing songs ends up here). */
+  const load = (id: string) => {
+    persist({ wants: true });
+    window.clearTimeout(timers.current.err); setTrackErr('');
+    trackRef.current = id; setTrackId(id);
+    setLine(-1); // never leave the previous song's lyric on screen
+    const p = player.current;
+    if (!p) { start(); return; }        // not created yet (or the API had failed): create it with this song
+    if (!readyRef.current) return;      // still starting up: onReady switches to trackRef
+    setStat('loading');
+    try { p.loadVideoById(id); } catch { setStat('error'); return; }
+    window.clearTimeout(timers.current.load);
+    timers.current.load = window.setTimeout(() => { if (statusRef.current === 'loading') setStat('paused'); }, 10000);
+  };
+  /** Choose a song from the list. Clicking the song that is already current plays / pauses it. */
+  const pick = (id: string) => {
+    if (id === trackRef.current && player.current && readyRef.current) { toggleRef.current(); return; }
+    if (shuffleRef.current) rebuildQueue(id);
+    load(id);
+  };
+  /** Used by the Gehlee section: play this exact song (never pauses it, never turns shuffle on). */
+  const select = (id: string) => {
+    if (badRef.current.has(id)) return;
+    if (id === trackRef.current && player.current && readyRef.current) { if (statusRef.current !== 'playing') toggleRef.current(); return; }
+    if (shuffleRef.current) rebuildQueue(id);
+    load(id);
+  };
+  const selectRef = useRef<(id: string) => void>(() => {});
+  selectRef.current = select;
+  const restart = () => { const p = player.current; if (p) { p.seekTo(0, true); p.playVideo(); persist({ wants: true }); } };
+  /** dir 1 = next, -1 = previous. Follows the shuffle order when shuffle is on, the A-Z list otherwise. */
+  const step = (dir: 1 | -1) => {
+    const ids = playableIds();
+    if (!ids.length) return;
+    if (dir === -1 && (player.current?.getCurrentTime?.() ?? 0) > 3) { restart(); return; } // like most players: first press restarts the song
+    if (shuffleRef.current) {
+      const q = queue.current;
+      let pos = q.pos + dir;
+      while (pos >= 0 && pos < q.order.length && badRef.current.has(q.order[pos])) pos += dir;
+      if (pos < 0) { restart(); return; }
+      if (pos >= q.order.length) { // played everything: reshuffle, without repeating the song that just finished
+        const fresh = shuffled(ids);
+        if (fresh.length > 1 && fresh[0] === trackRef.current) fresh.push(fresh.shift()!);
+        queue.current = { order: fresh, pos: 0 };
+        load(fresh[0]); return;
+      }
+      q.pos = pos; load(q.order[pos]); return;
+    }
+    const n = tracks.length;
+    const i = tracks.findIndex((t) => t.id === trackRef.current);
+    for (let k = 1; k <= n; k++) {
+      const t = tracks[(((i + dir * k) % n) + n) % n];
+      if (!badRef.current.has(t.id)) { load(t.id); return; }
+    }
+  };
+  const toggleShuffle = () => {
+    const next = !shuffleRef.current;
+    shuffleRef.current = next; setShuffle(next);
+    if (next) rebuildQueue(trackRef.current);
+  };
+  // A song ended: shuffle moves on to a random one, otherwise the chosen song repeats (as the BGM always did).
+  const onEndedRef = useRef<() => void>(() => {});
+  onEndedRef.current = () => { if (shuffleRef.current) step(1); else restart(); };
+  // YouTube refused this song (embedding switched off, removed, region...): remember it, say so, and move to one that plays.
+  const onTrackErrorRef = useRef<() => void>(() => {});
+  onTrackErrorRef.current = () => {
+    const id = trackRef.current;
+    badRef.current.add(id); setBad([...badRef.current]);
+    window.clearTimeout(timers.current.load);
+    if (playableIds().length) {
+      if (shuffleRef.current) { const q = queue.current; const at = q.order.indexOf(id); if (at >= 0) { q.order.splice(at, 1); q.pos = at - 1; } }
+      step(1); // switching clears any old message, so the notice is set after it
+      setTrackErr(`“${trackById(id).title}” can’t be played here, so it was skipped.`);
+      window.clearTimeout(timers.current.err);
+      timers.current.err = window.setTimeout(() => setTrackErr(''), 9000);
+    } else { setTrackErr('None of the songs can be played right now.'); setStat('error'); }
+  };
 
   const toggle = () => {
     const p = player.current;
     if (!p) { persist({ wants: true }); start(); return; }
     if (statusRef.current === 'playing') { persist({ wants: false }); p.pauseVideo(); }
+    else if (badRef.current.has(trackRef.current)) { step(1); }
     else { persist({ wants: true }); p.playVideo(); }
   };
   const toggleRef = useRef<() => void>(() => {});
@@ -212,8 +326,10 @@ export function MusicPlayer() {
   }, [open]);
   if (open && !seen) setSeen(true);
   const label = status === 'error' ? 'Music unavailable' : playing ? 'Pause music' : 'Play music';
-  const now = line >= 0 ? lyrics[line] : null;
-  const next = line + 1 < lyrics.length ? lyrics[line + 1] : null;
+  const track = trackById(trackId);
+  const trackLyrics = track.lyrics ?? [];
+  const now = line >= 0 ? trackLyrics[line] ?? null : null;
+  const next = line >= 0 && line + 1 < trackLyrics.length ? trackLyrics[line + 1] : null;
 
   return (
     <>
@@ -223,9 +339,9 @@ export function MusicPlayer() {
           {next && <p className="next">{next.text}</p>}
         </div>
       )}
-      {playing && !lyrics.length && (
-        <div className="lyrics lyrics-np" aria-hidden>
-          <p className="now" key="np">♪ {SONG_TITLE} · {SONG_ARTIST}</p>
+      {playing && !trackLyrics.length && (
+        <div className="lyrics lyrics-np" aria-hidden key={trackId}>
+          <p className="now">♪ {track.title} · {track.artist}</p>
         </div>
       )}
       <div
@@ -246,27 +362,53 @@ export function MusicPlayer() {
       >
         <span ref={host} className="music-host" aria-hidden />
         <div className="music-card" id="music-card" inert={!open}>
-          <a className="music-thumb" href={WATCH_URL} target="_blank" rel="noopener noreferrer" aria-label="Watch and stream this song on YouTube (opens in a new tab)">
-            {seen && <img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
+          <a className="music-thumb" href={watchUrl(trackId)} target="_blank" rel="noopener noreferrer" aria-label={`Watch and stream ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>
+            {seen && <img key={trackId} src={`https://i.ytimg.com/vi/${trackId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" decoding="async" />}
             <span>Stream on YouTube <FiArrowUpRight aria-hidden /></span>
           </a>
-          <p className="music-msg"><b>{SONG_TITLE} · {SONG_ARTIST}</b>Enjoying the song? Please stream it on YouTube ♡</p>
-          <div className="music-ctl">
-            <button className="icon-btn" onClick={toggle} aria-label={label} disabled={status === 'error' || status === 'loading'} title={label}>
+          <p className="music-msg"><b>{track.title} · {track.artist}</b>Enjoying the song? Please stream it on YouTube ♡</p>
+          <div className="music-ctl transport">
+            <button className="icon-btn" onClick={() => step(-1)} aria-label="Previous song" title="Previous song"><FiSkipBack aria-hidden /></button>
+            <button className="icon-btn play" onClick={toggle} aria-label={label} disabled={status === 'error' || status === 'loading'} title={label}>
               {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
             </button>
+            <button className="icon-btn" onClick={() => step(1)} aria-label="Next song" title="Next song"><FiSkipForward aria-hidden /></button>
+            <button className="icon-btn shuf" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={shuffle} title={shuffle ? 'Shuffle is on: random order' : 'Shuffle off: your pick repeats'}><FiShuffle aria-hidden /></button>
+          </div>
+          <p className="music-mode">{shuffle ? 'Shuffle on · songs play in random order' : 'Shuffle off · your pick repeats'}</p>
+          <div className="music-ctl">
             <button className="icon-btn" onClick={toggleMute} aria-label={muted ? 'Unmute music' : 'Mute music'} aria-pressed={muted} title={muted ? 'Unmute' : 'Mute'}>
               {muted || volume === 0 ? <FiVolumeX aria-hidden /> : <FiVolume2 aria-hidden />}
             </button>
-            {lyrics.length > 0 && (
+            {trackLyrics.length > 0 && (
               <button className="icon-btn" onClick={toggleLyrics} aria-label="Show floating lyrics" aria-pressed={showLyrics} title="Lyrics">
                 <FiType aria-hidden />
               </button>
             )}
             <input type="range" min={0} max={100} step={1} value={muted ? 0 : volume} onChange={(e) => changeVolume(Number(e.target.value))} aria-label="Music volume" />
           </div>
+          <button className="music-listbtn" aria-expanded={listOpen} aria-controls="music-list" onClick={() => setListOpen((v) => !v)}>
+            <span><FiList aria-hidden /> Song list <small>{tracks.length}</small></span><FiChevronDown aria-hidden />
+          </button>
+          {listOpen && (
+            <ol className="music-list" id="music-list" aria-label="Songs, A to Z by title">
+              {tracks.map((t, i) => {
+                const cur = t.id === trackId;
+                const off = bad.includes(t.id);
+                return (
+                  <li key={t.id}>
+                    <button aria-current={cur ? 'true' : undefined} disabled={off} onClick={() => pick(t.id)}>
+                      <span className="music-idx" aria-hidden>{cur && playing ? <span className="music-eq"><i /><i /><i /></span> : String(i + 1).padStart(2, '0')}</span>
+                      <span className="music-song"><b>{t.title}</b><small>{t.artist}{off ? ' · unavailable here' : ''}</small></span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {trackErr && <p className="music-err" role="status">{trackErr}</p>}
           {status === 'error' && <p className="music-err">Music can’t load right now.</p>}
-          <p role="status" className="sr-only">{status === 'error' ? 'The music could not be loaded.' : status === 'loading' ? 'Loading music' : ''}</p>
+          <p role="status" className="sr-only">{status === 'error' ? 'The music could not be loaded.' : status === 'loading' ? 'Loading music' : playing ? `Now playing ${track.title} by ${track.artist}` : ''}</p>
         </div>
         <span className="disc-wrap">
           {playing && <span className="music-notes" aria-hidden><i>♪</i><i>♫</i><i>♪</i></span>}

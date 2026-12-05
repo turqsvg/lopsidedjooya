@@ -17,28 +17,36 @@ function Thumb({ id }: { id: string }) {
 /* ---------- pink BGM card (controls the shared floating player) ---------- */
 function BgmCard() {
   const [status, setStatus] = useState<string>('idle');
+  // The card shows whichever song the floating player is on (pick any song in the floating player, or hit “Play Gehlee’s Closer” here).
+  const [track, setTrack] = useState({ id: BGM_ID, title: 'Closer', artist: 'GEHLEE' });
   useEffect(() => {
     const on = (e: Event) => setStatus((e as CustomEvent<{ status: string }>).detail.status);
+    const onTrack = (e: Event) => setTrack((e as CustomEvent<typeof track>).detail);
     window.addEventListener('bgm:state', on);
+    window.addEventListener('bgm:track', onTrack);
     window.dispatchEvent(new Event('bgm:request'));
-    return () => window.removeEventListener('bgm:state', on);
+    return () => { window.removeEventListener('bgm:state', on); window.removeEventListener('bgm:track', onTrack); };
   }, []);
   const playing = status === 'playing';
   const err = status === 'error';
+  const isDefault = track.id === BGM_ID;
   return (
-    <section className="fc-bgm" data-playing={playing ? '' : undefined} aria-label="Gehlee background music">
-      <a className="fc-bgm-art" href={`https://www.youtube.com/watch?v=${BGM_ID}`} target="_blank" rel="noopener noreferrer" aria-label="Watch the Closer music video on YouTube (opens in a new tab)">
-        <Thumb id={BGM_ID} />
-        <span>MV <FiArrowUpRight aria-hidden /></span>
+    <section className="fc-bgm" data-playing={playing ? '' : undefined} data-long={track.title.length > 18 ? '' : undefined} aria-label="Background music">
+      <a className="fc-bgm-art" href={`https://www.youtube.com/watch?v=${track.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${track.title} by ${track.artist} on YouTube (opens in a new tab)`}>
+        <Thumb key={track.id} id={track.id} />
+        <span>{isDefault ? 'MV' : 'YT'} <FiArrowUpRight aria-hidden /></span>
       </a>
       <div className="fc-bgm-body">
-        <small>{playing ? 'now playing' : 'my BGM'}</small>
-        <b>Closer</b>
-        <span>GEHLEE</span>
+        <small>{playing ? 'now playing' : isDefault ? 'gehlee · closer' : 'selected song'}</small>
+        <b>{track.title}</b>
+        <span>{track.artist}</span>
         <span className="eq" aria-hidden><i /><i /><i /><i /><i /></span>
       </div>
       <button className="fc-bgm-btn" onClick={() => window.dispatchEvent(new Event('bgm:toggle'))} disabled={err} aria-pressed={playing} aria-label={playing ? 'Pause music' : 'Play music'}>
         {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
+      </button>
+      <button className="fc-bgm-pick" onClick={() => window.dispatchEvent(new CustomEvent('bgm:select', { detail: { id: BGM_ID } }))} disabled={err} aria-pressed={isDefault && playing} aria-label={isDefault ? (playing ? 'Closer by GEHLEE is playing' : 'Play Closer by GEHLEE') : 'Switch to Closer by GEHLEE'}>
+        <FiHeart aria-hidden /> {isDefault && playing ? 'Playing Closer' : 'Play Gehlee’s Closer'} <small>lyrics on</small>
       </button>
     </section>
   );

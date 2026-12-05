@@ -1,5 +1,5 @@
 export const about = [
-  'Hi! I’m Pai (paijoo), mostly active in shonen animanga communities, wiki projects, and development spaces. You can call me Paijo, Pai, Joo or Jooya. 🖤',
+  'Hi! I’m {name}{aka}, mostly active in shonen animanga communities, wiki projects, and development spaces. You can call me Paijo, Pai, Joo or Jooya. 🖤',
   'I’ve always loved drawing. Traditional art has been part of my life for as long as I can remember, and about two years ago I started exploring digital art too. Since then I’ve been learning new techniques, trying out different styles, and slowly finding an approach that feels like mine. I’m still figuring it out, and honestly that’s part of the fun.',
   'I initially got into wiki editing out of pure interest in the series I followed, which eventually grew into a passion for web development and design. Over time, I taught myself the ins and outs of wiki development, from formatting and page organization to CSS, HTML, and custom layouts.',
   'Beyond wiki editing, I also work on full-stack development, Discord bots, automation, and integrations, primarily using MediaWiki, Node.js, Python, and Discord.js. I enjoy building practical tools, refining interfaces, and creating designs that feel cohesive and suited to their respective communities.',

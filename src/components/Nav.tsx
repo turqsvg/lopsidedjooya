@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { FiMenu, FiX, FiSun, FiMoon } from 'react-icons/fi';
+import { FiMenu, FiX, FiSun, FiMoon, FiHeart } from 'react-icons/fi';
 import { site } from '@content/site';
 import { Socials } from './Socials';
+import { useCustomize, PinkifyButton, LevelButton } from './Personalize';
 
 const links = [['about', 'About'], ['gehlee', 'Gehlee'], ['art', 'Art'], ['skills', 'Skills'], ['social', 'Social'], ['contact', 'Contact']] as const;
 
@@ -20,6 +21,33 @@ function ThemeToggle({ twin }: { twin?: boolean }) {
       <FiSun className="on-dark" aria-hidden /><FiMoon className="on-light" aria-hidden />
     </button>
   );
+}
+
+/** Version toggle: lopsided <-> straightened. The little spirit level straightens out when it is on. */
+function LevelToggle({ twin }: { twin?: boolean }) {
+  const { level, toggleLevel } = useCustomize();
+  return (
+    <button className="icon-btn level-toggle" aria-pressed={level} aria-label="Straighten everything" title={level ? 'Make it lopsided again' : 'Straighten everything'} onClick={toggleLevel} tabIndex={twin ? -1 : undefined}>
+      <svg className="level-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <rect x="2" y="7.5" width="20" height="9" rx="4.5" /><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
+  );
+}
+
+/** Pinkify toggle (wide screens; smaller screens get the labelled button in the hero and the mobile menu). */
+function PinkToggle({ twin }: { twin?: boolean }) {
+  const { pink, togglePink } = useCustomize();
+  return (
+    <button className="icon-btn pink-toggle" aria-pressed={pink} aria-label="Pinkify everything" title={pink ? 'Back to the original colours' : 'Pinkify everything'} onClick={togglePink} tabIndex={twin ? -1 : undefined}>
+      <FiHeart aria-hidden />
+    </button>
+  );
+}
+
+/** The three site-wide switches, the same size and shape: version, pink, light/dark. */
+function NavTools({ twin }: { twin?: boolean }) {
+  return <><LevelToggle twin={twin} /><PinkToggle twin={twin} /><ThemeToggle twin={twin} /></>;
 }
 
 export function Nav({ mark }: { mark: ReactNode }) {
@@ -107,7 +135,7 @@ export function Nav({ mark }: { mark: ReactNode }) {
         <Link href="/" className="brand" onClick={() => setOpen(false)}>{mark}{site.alias}</Link>
         <nav aria-label="Main" className="nav-desktop"><ul>{items}</ul></nav>
         <div className="nav-actions">
-          <ThemeToggle />
+          <NavTools />
           <button ref={button} className="icon-btn menu-btn" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
             {open ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
           </button>
@@ -118,7 +146,11 @@ export function Nav({ mark }: { mark: ReactNode }) {
         <Link href="/" className="brand" tabIndex={-1} onClick={() => setOpen(false)}>{mark}{site.alias}</Link>
         <nav className="nav-desktop"><ul>{makeItems(true)}</ul></nav>
         <div className="nav-actions">
+<<<<<<< HEAD
           <ThemeToggle twin />
+=======
+          <NavTools twin />
+>>>>>>> 74f307c (Update site: BGM playlist with Closer in Gehlee section, plus other updates)
           <button className="icon-btn menu-btn" tabIndex={-1} onClick={() => setOpen(!open)}>
             {open ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
           </button>
@@ -127,6 +159,7 @@ export function Nav({ mark }: { mark: ReactNode }) {
       {open && (
         <div id="mobile-menu" className="nav-mobile">
           <nav aria-label="Mobile"><ul>{items}</ul></nav>
+          <div className="menu-extras"><PinkifyButton /><LevelButton className="only-xs" /></div>
           <Socials />
         </div>
       )}

@@ -7,7 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Banner } from '@/components/Banner';
 import { Greeting } from '@/components/Greeting';
 import { Commission } from '@/components/Commission';
-import { LevelButton } from '@/components/LevelButton';
+import { Name, Tpl, PinkifyButton } from '@/components/Personalize';
 import { Socials } from '@/components/Socials';
 import { Sticker } from '@/components/Sticker';
 import { Strip } from '@/components/Strip';
@@ -18,9 +18,9 @@ export default function Home() {
       <section className="hero">
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow"><i aria-hidden />console.log(&quot;hi, I&rsquo;m {site.name}&quot;)</p>
+            <p className="eyebrow"><i aria-hidden />console.log(&quot;hi, I&rsquo;m <Name />&quot;)</p>
             <h1>
-              <span className="sr-only">{site.alias} ({site.name}), full-stack developer</span>
+              <span className="sr-only">{site.alias} (<Name />), full-stack developer</span>
               {site.titleLines.map((line, n) => (
                 <span key={line} className={`line line-${n}`} aria-hidden>
                   {[...line].map((c, i) => <span key={i} style={{ ['--i' as string]: i, ['--r' as string]: `${[-5, 3, -2, 6, -4, 2, -3, 5][(i + n * 3) % 8]}deg` }}>{c}</span>)}
@@ -60,7 +60,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <LevelButton />
+        <PinkifyButton className="hero-pinkify" />
       </section>
 
       <Strip />
@@ -76,7 +76,7 @@ export default function Home() {
               <Sticker n={1} live float d={{ x: '-6%', y: '68%', w: '38%', r: '6deg', z: 4 }} />
             </div>
           </header>
-          <div className="story">{about.map((p) => <p key={p}>{p}</p>)}</div>
+          <div className="story">{about.map((p) => <p key={p}><Tpl text={p} /></p>)}</div>
         </div>
       </section>
 

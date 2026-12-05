@@ -5,6 +5,7 @@ import './globals.css';
 import { site, socials } from '@content/site';
 import { siteUrl } from '@/lib/url';
 import { Nav } from '@/components/Nav';
+import { PersonalizeProvider } from '@/components/Personalize';
 import { Socials } from '@/components/Socials';
 import { Avatar } from '@/components/Avatar';
 import { Sticker } from '@/components/Sticker';
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       </head>
       <body>
+        <PersonalizeProvider>
         <a className="skip" href="#main">Skip to content</a>
         <Nav mark={<Avatar className="brand-mark" decorative />} />
         <main id="main">{children}</main>
@@ -85,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p><small>© {new Date().getFullYear()} {site.alias}</small></p>
         </footer>
         <MusicPlayer />
+        </PersonalizeProvider>
       </body>
     </html>
   );

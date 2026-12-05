@@ -3,16 +3,18 @@ import { useState } from 'react';
 import { FiCopy, FiMail, FiCheck } from 'react-icons/fi';
 import { FaXTwitter, FaInstagram } from 'react-icons/fa6';
 import { site } from '@content/site';
+import { useCustomize } from './Personalize';
 
 const kinds = ['Discord bot', 'MediaWiki', 'Website', 'Frontend/UI', 'Automation or integration', 'Technical question'];
 
 export function Commission() {
+  const { name } = useCustomize();
   const [kind, setKind] = useState(kinds[0]);
   const [details, setDetails] = useState('');
   const [when, setWhen] = useState('');
   const [status, setStatus] = useState<'' | 'copied' | 'blocked'>('');
   const opening = kind === 'Technical question' ? 'I have a technical question.' : 'I’d like to ask about a development commission.';
-  const message = `Hi ${site.name}! ${opening}\n\nTopic: ${kind}\nDetails: ${details.trim() || '(describe what you need)'}\nTimeline: ${when.trim() || 'flexible'}`;
+  const message = `Hi ${name}! ${opening}\n\nTopic: ${kind}\nDetails: ${details.trim() || '(describe what you need)'}\nTimeline: ${when.trim() || 'flexible'}`;
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(message); setStatus('copied'); }
@@ -35,7 +37,7 @@ export function Commission() {
         <label className="field">Timeline<input value={when} maxLength={80} onChange={(e) => edit(setWhen)(e.target.value)} placeholder="No rush, or a date" /></label>
       </form>
       <div className="preview-msg">
-        <h3>Your message</h3>
+        <h3>Your message to {name}</h3>
         <pre tabIndex={0}>{message}</pre>
         <div className="row">
           <button className="btn" onClick={copy}>{status === 'copied' ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />} Copy message</button>

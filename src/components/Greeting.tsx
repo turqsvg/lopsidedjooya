@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
 import { site } from '@content/site';
+import { useCustomize } from './Personalize';
 
 export function Greeting() {
-  const [name, setName] = useState(site.nicknames[0]);
+  const { name, setName } = useCustomize();
   return (
     <div className="greeting">
       <p className="hello" aria-live="polite">Hi! I’m <mark key={name}>{name}</mark></p>
